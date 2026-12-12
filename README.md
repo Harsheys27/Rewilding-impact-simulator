@@ -1,248 +1,136 @@
 # Rewilding Impact Simulator
 
-An AI-powered ecosystem modeling platform that simulates species reintroduction and predicts long-term ecological outcomes using Monte Carlo simulations, climate scenarios, and food-web interactions.
+An interactive computational ecology platform for exploring species reintroduction, population dynamics, ecosystem interactions, and ecological uncertainty.
+
+**Version:** 0.1.0 — Development  
+**Status:** Under active redevelopment
 
 ## Overview
 
-Rewilding Impact Simulator is an interactive web application that enables users to explore ecosystems around the world and evaluate the impact of reintroducing extinct species into existing habitats. The simulator models population dynamics, species interactions, climate change effects, uncertainty, and ecosystem stability to generate data-driven recommendations for conservation strategies.
+Rewilding Impact Simulator provides an experimental environment for exploring how species reintroduction may influence ecological systems through mathematical population models and stochastic simulations.
 
----
+The project aims to develop a reproducible, scientifically grounded decision-support platform for ecological restoration and conservation research.
 
-## Features
+## Current Capabilities
 
-* 🌎 Explore different regions and ecosystems
-* 🦣 Reintroduce extinct species into existing habitats
-* 📈 Run Monte Carlo ecosystem simulations
-* 🌡️ Simulate multiple climate scenarios
-* 🌿 Analyze population trajectories over time
-* 📊 Visualize uncertainty bands and survival probabilities
-* 🕸️ Generate food-web interaction graphs
-* 💚 Evaluate ecosystem health and stability
-* 🤖 Produce recommendation messages for conservation planning
-* 🔬 Validate simulations using historical case studies
-* ⚙️ Inspect the complete simulation pipeline
+- Interactive ecosystem and region exploration
+- Species reintroduction scenario configuration
+- Monte Carlo population simulations
+- Climate scenario modelling
+- Population trajectory visualisation
+- Food-web interaction graphs
+- Population survival estimates
+- Ecological uncertainty visualisation
+- Heuristic ecosystem health and stability indicators
+- Rule-based conservation recommendations
+- Experimental historical scenario comparison
 
----
+## Scientific Limitations
 
-## Tech Stack
+The current implementation is an experimental prototype.
 
-### Frontend
+Species parameters, interaction coefficients, climate assumptions and historical comparison datasets require further sourcing, calibration and independent validation.
 
-* React 18
-* TypeScript
-* Vite
-* Tailwind CSS
-* React Router DOM
-* Framer Motion
-* Recharts
-* Lucide React
+Simulation outputs should not be interpreted as scientifically validated predictions or used as the sole basis for real-world conservation decisions.
 
-### State Management
+The current recommendation engine is rule-based and does not use a trained machine learning model.
 
-* TanStack Query
+## Technology Stack
 
-### Testing
-
-* Vitest
-* Playwright
-
----
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, TypeScript |
+| Build system | Vite 8 |
+| Styling | Tailwind CSS |
+| Routing | React Router 7 |
+| Animation | Framer Motion |
+| Visualisation | Recharts |
+| UI components | Radix UI |
+| Unit testing | Vitest 4 |
+| Browser testing infrastructure | Playwright |
+| Package management | npm |
 
 ## Project Architecture
 
 ```text
 src/
-│
-├── pages/               # Application pages
-├── components/          # UI Components
-├── components/ui/       # Reusable UI elements
-├── lib/                 # Core simulation logic
-├── regionsData.ts       # Ecosystem and species datasets
-├── simulationEngine.ts  # Monte Carlo simulation engine
-├── recommendationEngine.ts
-├── dataPipeline.ts
-└── validationScenarios.ts
+├── components/
+│   └── ui/
+├── hooks/
+├── lib/
+│   ├── dataPipeline.ts
+│   ├── recommendationEngine.ts
+│   ├── regionsData.ts
+│   ├── simulationEngine.ts
+│   ├── types.ts
+│   ├── utils.ts
+│   └── validationScenarios.ts
+├── pages/
+├── test/
+├── App.tsx
+└── main.tsx
 ```
 
----
-
-# How It Works
-
-### 1. Region Selection
-
-Users browse regions and ecosystems and select species already present in the habitat.
-
-### 2. Species Reintroduction
-
-Extinct species can be added to the ecosystem to simulate rewilding scenarios.
-
-### 3. Simulation Engine
-
-The platform models:
-
-* Birth and death rates
-* Carrying capacity
-* Climate adaptation
-* Species interactions
-* Competition and predation
-* Environmental noise
-* Extreme climate events
-* Genetic fitness
-
-using Monte Carlo simulations.
-
-### 4. Analysis
-
-The simulator generates:
-
-* Population trends
-* Survival probabilities
-* Ecosystem health scores
-* Stability metrics
-* Trophic interactions
-* Conservation recommendations
-
----
-
-# 📊 Simulation Components
-
-## Population Dynamics
-
-Models species populations over time using:
-
-* Logistic growth
-* Interaction coefficients
-* Climate survival modifiers
-* Environmental noise
-* Allee effects
-
----
-
-## Climate Scenarios
-
-Supports future climate projections and temperature changes to analyze ecosystem resilience.
-
----
-
-## Food Web Analysis
-
-Automatically generates trophic interactions including:
-
-* Predation
-* Competition
-* Ecosystem relationships
-
----
-
-## Uncertainty Analysis
-
-Multiple Monte Carlo runs provide:
-
-* Confidence intervals
-* Uncertainty bands
-* Survival probabilities
-
----
-
-## Recommendation Engine
-
-Generates AI-assisted conservation strategies based on:
-
-* Ecosystem stability
-* Population viability
-* Climate conditions
-* Species survival probability
-
----
-
-# Validation Module
-
-Includes scenario-based validation using historical ecological restoration examples such as:
-
-* Yellowstone Wolf Reintroduction
-
-This allows comparison between simulated and known ecological outcomes.
-
----
-
-# Visualization
-
-The platform provides:
-
-* Population charts
-* Ecosystem health metrics
-* Food-web graphs
-* Survival probability analysis
-* Recommendation panels
-* Data pipeline visualizations
-
----
-
-# Core Algorithms
-
-* Monte Carlo Simulation
-* Logistic Population Growth
-* Species Interaction Modeling
-* Trophic Network Analysis
-* Climate-Aware Population Dynamics
-* Ecosystem Stability Assessment
-* Recommendation Generation
-
----
-
-# 🛠 Installation
+## Getting Started
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/yourusername/rewilding-impact-simulator.git
+git clone https://github.com/Harsheys27/Rewilding-impact-simulator.git
+cd Rewilding-impact-simulator
 ```
 
 Install dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
-Run locally:
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Build for production:
+Open http://localhost:8080.
+
+## Development Checks
 
 ```bash
+npm run lint
+npx tsc --noEmit -p tsconfig.app.json
+npm run test
 npm run build
+npm audit
 ```
 
----
+Automated test coverage is currently limited and will be expanded during redevelopment.
 
-# Future Improvements
+## Redevelopment Roadmap
 
-* Graph Neural Networks for food-web analysis
-* Real biodiversity datasets integration
-* Satellite and climate data APIs
-* Multi-agent ecosystem modeling
-* Reinforcement learning for conservation optimization
-* Species migration simulations
-* Genetic evolution and adaptation modules
-* AI-powered policy recommendation system
-
----
-
-#  Author
+- [x] Repository backup and branch setup
+- [x] Technical baseline audit
+- [ ] Code quality cleanup
+- [ ] Scientific simulation engine V2
+- [ ] Real ecological data integration
+- [ ] Scientific validation
+- [ ] Backend infrastructure
+- [ ] UI/UX redevelopment
+- [ ] Cinematic animations
+- [ ] Production deployment
 
 ## Authors
 
 **Divya Dahiya**  
-*B.Tech Biotechnology — SRM Institute of Science and Technology*  
-Focused on biotechnology, life sciences, and sustainable ecosystem and conservation solutions.
+B.Tech Biotechnology — SRM Institute of Science and Technology
+
+Focused on biotechnology, life sciences, ecological restoration and conservation.
 
 **Harshit Chaturvedi**  
-*B.Tech Computer Science and Engineering — SRM Institute of Science and Technology*  
-Focused on software development, artificial intelligence, and building technology-driven solutions for real-world problems.
+B.Tech Computer Science and Engineering — SRM Institute of Science and Technology
 
----
+Focused on software engineering, artificial intelligence and computational modelling.
 
-## If you found this project interesting, consider giving the repository a star!:)
+## Research Disclaimer
+
+This project is under active development and is intended for experimental, educational and research-oriented exploration. Its scientific assumptions and outputs require further validation before operational use.
