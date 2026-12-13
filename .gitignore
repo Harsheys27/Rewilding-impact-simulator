@@ -36,3 +36,5 @@ coverage/
 
 # Local scientific source documents
 /data/raw/yellowstone/*.pdf
+
+/data/raw/yellowstone/*.txt
