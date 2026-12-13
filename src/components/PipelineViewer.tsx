@@ -1,4 +1,4 @@
-import { CheckCircle, Database, Cpu, CloudSun, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Clock, Database, Cpu, CloudSun, ShieldCheck, ArrowRight } from 'lucide-react';
 import { PIPELINE_STAGES } from '@/lib/dataPipeline';
 import { motion } from 'framer-motion';
 
@@ -35,7 +35,7 @@ export function PipelineViewer() {
                 <div className="flex-1 pt-1">
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-medium text-foreground">{stage.name}</h3>
-                    <CheckCircle className="w-4 h-4 text-success" />
+                    <Clock className="w-4 h-4 text-muted-foreground" /><span className="text-xs text-muted-foreground">{stage.status}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">{stage.description}</p>
                 </div>
@@ -47,20 +47,20 @@ export function PipelineViewer() {
 
       {/* Data Sources */}
       <div className="panel">
-        <h3 className="data-label mb-3">Integrated Data Sources</h3>
+        <h3 className="data-label mb-3">Planned Data Sources</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { name: 'IUCN Red List', desc: 'Conservation status, population trends', status: 'Connected' },
-            { name: 'GBIF', desc: 'Species occurrence, distribution data', status: 'Connected' },
-            { name: 'NASA GISS', desc: 'Global temperature projections', status: 'Connected' },
-            { name: 'NOAA Climate', desc: 'Precipitation, extreme events', status: 'Connected' },
+            { name: 'IUCN Red List', desc: 'Conservation status, population trends', status: 'Not integrated' },
+            { name: 'GBIF', desc: 'Species occurrence, distribution data', status: 'Not integrated' },
+            { name: 'NASA GISS', desc: 'Global temperature projections', status: 'Not integrated' },
+            { name: 'NOAA Climate', desc: 'Precipitation, extreme events', status: 'Not integrated' },
           ].map(source => (
             <div key={source.name} className="bg-secondary rounded-md p-3">
               <p className="text-sm font-medium text-foreground">{source.name}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{source.desc}</p>
               <div className="flex items-center gap-1 mt-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse-glow" />
-                <span className="text-xs text-success">{source.status}</span>
+                <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground" />
+                <span className="text-xs text-muted-foreground">{source.status}</span>
               </div>
             </div>
           ))}
@@ -81,11 +81,11 @@ export function PipelineViewer() {
             </thead>
             <tbody className="text-foreground">
               {[
-                ['Litter size / breeding frequency', 'Birth rate (r)', 'Normalized per year per individual'],
-                ['Average lifespan', 'Death rate (μ)', '1 / lifespan with fitness modifier'],
-                ['Diet composition', 'Interaction coefficients', 'Lotka-Volterra α matrix'],
-                ['Thermal niche breadth', 'Climate survival modifier', 'Gaussian tolerance function'],
-                ['Conservation status', 'Initial vulnerability', 'IUCN category → risk weight'],
+                ['Litter size / breeding frequency', 'Birth rate (r)', 'Provisional annual per-capita rate'],
+                ['Average lifespan', 'Death rate (μ)', 'Provisional annual mortality rate'],
+                ['Diet composition', 'Interaction coefficients', 'Bounded predation and competition effects'],
+                ['Thermal niche breadth', 'Climate survival modifier', 'Provisional Gaussian reproduction response'],
+                ['Conservation status', 'Initial vulnerability', 'Not currently mapped'],
               ].map(([trait, param, transform]) => (
                 <tr key={trait} className="border-b border-border/50">
                   <td className="py-2">{trait}</td>

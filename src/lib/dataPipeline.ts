@@ -1,7 +1,7 @@
 import type { SpeciesTraits, SpeciesAgent, GeneticFitness } from './types';
 import type { RandomGenerator } from './random';
 
-// Curated ecological data representing real species parameters
+// Provisional species parameters; empirical sourcing is pending.
 // In production, this would pull from IUCN, GBIF, NASA/NOAA APIs
 const SPECIES_DATABASE: Record<string, SpeciesTraits> = {
   // ─── Existing temperate species ───
@@ -223,9 +223,29 @@ export function getTrophicInteractions(agents: SpeciesAgent[]) {
 }
 
 export const PIPELINE_STAGES = [
-  { name: 'Data Ingestion', description: 'Fetching from IUCN Red List, GBIF occurrence data, NASA/NOAA climate records', status: 'complete' as const },
-  { name: 'Species Trait Extraction', description: 'Parsing diet, reproduction rate, habitat preferences, lifespan data', status: 'complete' as const },
-  { name: 'Parameter Mapping', description: 'Converting traits to simulation coefficients: birth/death rates, interaction matrices', status: 'complete' as const },
-  { name: 'Climate Integration', description: 'Integrating temperature projections, precipitation models, extreme event forecasts', status: 'complete' as const },
-  { name: 'Validation Check', description: 'Cross-referencing against known reintroduction outcomes', status: 'complete' as const },
+  {
+    name: 'Data Ingestion',
+    description: 'External ecological dataset ingestion is pending.',
+    status: 'pending' as const,
+  },
+  {
+    name: 'Species Trait Extraction',
+    description: 'Existing species traits are provisional assumptions.',
+    status: 'provisional' as const,
+  },
+  {
+    name: 'Parameter Mapping',
+    description: 'Model parameters are mapped to the simulation engine; empirical calibration is pending.',
+    status: 'provisional' as const,
+  },
+  {
+    name: 'Climate Integration',
+    description: 'Scenario-based climate assumptions are implemented. Historical climate ingestion is pending.',
+    status: 'provisional' as const,
+  },
+  {
+    name: 'Validation Check',
+    description: 'Computational regression tests are implemented. Independent empirical validation is pending.',
+    status: 'pending' as const,
+  },
 ];
