@@ -41,3 +41,6 @@ coverage/
 
 # Local climate source snapshots
 /data/raw/climate/
+
+# Local GBIF source snapshots
+/data/raw/gbif/

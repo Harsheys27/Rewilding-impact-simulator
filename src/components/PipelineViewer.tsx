@@ -1,100 +1,188 @@
-import { Clock, Database, Cpu, CloudSun, ShieldCheck, ArrowRight } from 'lucide-react';
-import { PIPELINE_STAGES } from '@/lib/dataPipeline';
-import { motion } from 'framer-motion';
+import { Database, ShieldCheck } from 'lucide-react';
 
-const stageIcons = [Database, Cpu, ArrowRight, CloudSun, ShieldCheck];
+import {
+  YELLOWSTONE_OBSERVATIONS,
+  YELLOWSTONE_SOURCES,
+} from '@/data/ecology/yellowstone';
+
+import climate from '@/data/climate/yellowstone.generated.json';
+
+import {
+  SPECIES_REGISTRY,
+  getSpeciesOccurrenceEvidence,
+} from '@/data/species/registry';
+
+import {
+  getParameterCoverage,
+} from '@/data/species/parameters';
 
 export function PipelineViewer() {
+  const coverage = getParameterCoverage();
+
+  const resolved = SPECIES_REGISTRY.filter(
+    record => record.mappingResolved,
+  );
+
+  const occurrenceCount = resolved.reduce(
+    (sum, record) =>
+      sum + (
+        getSpeciesOccurrenceEvidence(record.commonName)?.count ?? 0
+      ),
+    0,
+  );
+
+  const sources = [
+    {
+      name: 'National Park Service',
+      value: YELLOWSTONE_OBSERVATIONS.length,
+      unit: 'wildlife observations',
+      description:
+        `${YELLOWSTONE_SOURCES.length} source reports. ` +
+        'Population counts and surveys with documented spatial scope.',
+    },
+    {
+      name: 'NASA POWER',
+      value: '1995–2025',
+      unit: 'historical climate coverage',
+      description:
+        'Imported gridded climate estimates for a representative ' +
+        'Yellowstone point. Not park-wide station measurements.',
+    },
+    {
+      name: 'GBIF',
+      value: occurrenceCount.toLocaleString(),
+      unit: 'eligible occurrence records',
+      description:
+        `${resolved.length}/${SPECIES_REGISTRY.length} resolved ` +
+        'species mappings. Occurrence records are not abundance.',
+    },
+  ];
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="panel">
-        <h2 className="text-lg font-display text-foreground mb-1">Data Preprocessing Pipeline</h2>
-        <p className="text-sm text-muted-foreground mb-6">
-          The simulator currently uses provisional species traits and environmental parameters. External dataset integration and empirical validation are pending.
+        <div className="flex items-center gap-2 mb-2">
+          <Database className="w-5 h-5 text-primary" />
+          <h2 className="text-lg font-display text-foreground">
+            Ecological Data Pipeline
+          </h2>
+        </div>
+
+        <p className="text-sm text-muted-foreground">
+          Versioned historical datasets are available for evidence
+          inspection. Simulation parameters remain provisional.
+          Live API synchronization and empirical calibration are
+          not implemented.
         </p>
-
-        <div className="space-y-4">
-          {PIPELINE_STAGES.map((stage, i) => {
-            const Icon = stageIcons[i] || Database;
-            return (
-              <motion.div
-                key={stage.name}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.15 }}
-                className="flex items-start gap-4"
-              >
-                <div className="flex flex-col items-center">
-                  <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
-                    <Icon className="w-5 h-5 text-primary" />
-                  </div>
-                  {i < PIPELINE_STAGES.length - 1 && (
-                    <div className="w-0.5 h-8 bg-border mt-1" />
-                  )}
-                </div>
-                <div className="flex-1 pt-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-medium text-foreground">{stage.name}</h3>
-                    <Clock className="w-4 h-4 text-muted-foreground" /><span className="text-xs text-muted-foreground">{stage.status}</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">{stage.description}</p>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
       </div>
 
-      {/* Data Sources */}
-      <div className="panel">
-        <h3 className="data-label mb-3">Planned Data Sources</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {[
-            { name: 'IUCN Red List', desc: 'Conservation status, population trends', status: 'Not integrated' },
-            { name: 'GBIF', desc: 'Species occurrence, distribution data', status: 'Not integrated' },
-            { name: 'NASA GISS', desc: 'Global temperature projections', status: 'Not integrated' },
-            { name: 'NOAA Climate', desc: 'Precipitation, extreme events', status: 'Not integrated' },
-          ].map(source => (
-            <div key={source.name} className="bg-secondary rounded-md p-3">
-              <p className="text-sm font-medium text-foreground">{source.name}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{source.desc}</p>
-              <div className="flex items-center gap-1 mt-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground" />
-                <span className="text-xs text-muted-foreground">{source.status}</span>
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {sources.map(source => (
+          <div key={source.name} className="panel">
+            <p className="data-label">{source.name}</p>
+            <p className="text-2xl font-display text-primary mt-3">
+              {source.value}
+            </p>
+            <p className="text-xs text-foreground">
+              {source.unit}
+            </p>
+            <p className="text-xs text-muted-foreground mt-3">
+              {source.description}
+            </p>
+          </div>
+        ))}
       </div>
 
-      {/* Parameter Mapping */}
       <div className="panel">
-        <h3 className="data-label mb-3">Trait → Parameter Mapping</h3>
+        <h3 className="data-label mb-3">Species Evidence Registry</h3>
+
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-border">
-                <th className="text-left py-2 text-muted-foreground font-display">Ecological Trait</th>
-                <th className="text-left py-2 text-muted-foreground font-display">Simulation Parameter</th>
-                <th className="text-left py-2 text-muted-foreground font-display">Transform</th>
+              <tr className="border-b border-border text-muted-foreground">
+                <th className="text-left py-2">Species</th>
+                <th className="text-left py-2">GBIF accepted name</th>
+                <th className="text-left py-2">Mapping</th>
+                <th className="text-right py-2">Records</th>
               </tr>
             </thead>
-            <tbody className="text-foreground">
-              {[
-                ['Litter size / breeding frequency', 'Birth rate (r)', 'Provisional annual per-capita rate'],
-                ['Average lifespan', 'Death rate (μ)', 'Provisional annual mortality rate'],
-                ['Diet composition', 'Interaction coefficients', 'Bounded predation and competition effects'],
-                ['Thermal niche breadth', 'Climate survival modifier', 'Provisional Gaussian reproduction response'],
-                ['Conservation status', 'Initial vulnerability', 'Not currently mapped'],
-              ].map(([trait, param, transform]) => (
-                <tr key={trait} className="border-b border-border/50">
-                  <td className="py-2">{trait}</td>
-                  <td className="py-2 text-primary font-display">{param}</td>
-                  <td className="py-2 text-muted-foreground">{transform}</td>
+            <tbody>
+              {SPECIES_REGISTRY.map(record => (
+                <tr
+                  key={record.commonName}
+                  className="border-b border-border/50"
+                >
+                  <td className="py-3">{record.commonName}</td>
+                  <td className="py-3 italic">
+                    {record.acceptedCanonicalName}
+                  </td>
+                  <td className="py-3 text-muted-foreground">
+                    {record.mappingResolved
+                      ? 'Resolved'
+                      : 'Unresolved'}
+                  </td>
+                  <td className="py-3 text-right">
+                    {record.occurrenceEvidenceUsable
+                      ? record.occurrenceRecordCount.toLocaleString()
+                      : 'Excluded'}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+
+        <p className="text-xs text-muted-foreground mt-4">
+          Elk occurrence evidence is excluded because the retrieved
+          accepted taxon is a subspecies with a documented taxonomy
+          issue. NPS elk surveys remain independently available.
+        </p>
+      </div>
+
+      <div className="panel">
+        <h3 className="data-label mb-4">Parameter Provenance</h3>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[
+            ['Species', coverage.speciesCount],
+            ['Parameters', coverage.totalParameters],
+            ['Assumed', coverage.assumed],
+            ['Sourced', coverage.sourced],
+          ].map(([label, value]) => (
+            <div key={label} className="bg-secondary rounded-md p-3">
+              <p className="text-xs text-muted-foreground">{label}</p>
+              <p className="text-xl font-display text-foreground mt-1">
+                {value}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <p className="text-xs text-muted-foreground mt-4">
+          Numerical parameter provenance is inventoried.
+          Demographic calibration and uncertainty estimation
+          remain pending.
+        </p>
+      </div>
+
+      <div className="panel">
+        <div className="flex items-center gap-2 mb-3">
+          <ShieldCheck className="w-4 h-4 text-primary" />
+          <h3 className="data-label">Scientific Limitations</h3>
+        </div>
+
+        <div className="space-y-2 text-xs text-muted-foreground">
+          <p>Historical datasets do not establish predictive accuracy.</p>
+          <p>Occurrence records cannot determine carrying capacity.</p>
+          <p>Missing observations are not fabricated or interpolated.</p>
+          <p>Historical climate forcing is not yet used by the engine.</p>
+          <p>
+            Climate snapshot:
+            {' '}
+            {Object.keys(climate).length > 0
+              ? 'Available'
+              : 'Unavailable'}
+          </p>
         </div>
       </div>
     </div>
