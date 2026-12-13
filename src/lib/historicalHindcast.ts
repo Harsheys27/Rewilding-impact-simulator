@@ -55,9 +55,18 @@ export function buildHistoricalForcing(
   }));
 }
 
+export interface HindcastParameters {
+  birthMultiplier: number;
+  mortalityMultiplier: number;
+}
+
 export function runYellowstoneHindcast(
-  seed = HINDCAST_CONFIG.seed,
-  runs = HINDCAST_CONFIG.monteCarloRuns,
+  seed: number = HINDCAST_CONFIG.seed,
+  runs: number = HINDCAST_CONFIG.monteCarloRuns,
+  parameters: HindcastParameters = {
+    birthMultiplier: 1,
+    mortalityMultiplier: 1,
+  },
 ) {
   const config = HINDCAST_CONFIG;
   const observations = getYellowstoneWolfHistory();
@@ -80,6 +89,21 @@ export function runYellowstoneHindcast(
   if (!agent) {
     throw new Error('Wolf species configuration unavailable.');
   }
+
+  for (const value of [
+    parameters.birthMultiplier,
+    parameters.mortalityMultiplier,
+  ]) {
+    if (!Number.isFinite(value) || value < 0.5 || value > 1.5) {
+      throw new RangeError('Parameter multiplier outside experimental bounds.');
+    }
+  }
+
+  agent.species = {
+    ...agent.species,
+    birthRate: agent.species.birthRate * parameters.birthMultiplier,
+    deathRate: agent.species.deathRate * parameters.mortalityMultiplier,
+  };
 
   const forcing = buildHistoricalForcing(
     config.startYear,
@@ -144,6 +168,7 @@ export function runYellowstoneHindcast(
       seed,
       monteCarloRuns: runs,
     },
+    parameters: { ...parameters },
     climateSourceId: YELLOWSTONE_CLIMATE_SOURCE.id,
     evidenceType: 'experimental-hindcast' as const,
     initialPopulation: initial.value,
