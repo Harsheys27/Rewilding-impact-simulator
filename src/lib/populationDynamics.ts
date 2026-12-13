@@ -111,3 +111,59 @@ export function assertFinitePopulationValue(
 
   return value;
 }
+
+/**
+ * Calculate instantaneous density-dependent demographic rates.
+ *
+ * Births = b * N * max(0, 1 - N/K)
+ * Deaths = d * N
+ * Net change = Births - Deaths
+ *
+ * Outputs are expressed in individuals per year.
+ */
+export function calculatePopulationRates(
+  params: PopulationDynamicsParams,
+): PopulationRates {
+  validatePopulationDynamicsParams(params);
+
+  const {
+    population,
+    birthRate,
+    deathRate,
+    carryingCapacity,
+  } = params;
+
+  if (population === 0) {
+    return {
+      births: 0,
+      deaths: 0,
+      netChange: 0,
+    };
+  }
+
+  const densityModifier =
+    population >= carryingCapacity
+      ? 0
+      : 1 - population / carryingCapacity;
+
+  const births = assertFinitePopulationValue(
+    (birthRate * densityModifier) * population,
+    'births',
+  );
+
+  const deaths = assertFinitePopulationValue(
+    deathRate * population,
+    'deaths',
+  );
+
+  const netChange = assertFinitePopulationValue(
+    births - deaths,
+    'net population change',
+  );
+
+  return {
+    births,
+    deaths,
+    netChange,
+  };
+}
