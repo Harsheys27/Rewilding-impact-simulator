@@ -37,6 +37,7 @@ export interface ClimateParams {
   extremeEventFrequency: number;  // events per decade
 }
 
+
 export interface SimulationConfig {
   species: SpeciesAgent[];
   climate: ClimateParams;
@@ -44,7 +45,9 @@ export interface SimulationConfig {
   location: string;
   monteCarloRuns: number;
   useGeneticOptimization: boolean;
+  seed: number;
 }
+
 
 export interface SimulationStep {
   year: number;
@@ -54,7 +57,9 @@ export interface SimulationStep {
   extinctions: string[];
 }
 
+
 export interface SimulationResult {
+  seed: number;
   steps: SimulationStep[];
   finalPopulations: Record<string, number>;
   survivalProbabilities: Record<string, number>;
@@ -63,6 +68,7 @@ export interface SimulationResult {
   uncertaintyBands: UncertaintyBand[];
   trophicInteractions: TrophicInteraction[];
 }
+
 
 export interface UncertaintyBand {
   year: number;

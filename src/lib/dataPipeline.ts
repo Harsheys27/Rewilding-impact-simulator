@@ -1,4 +1,5 @@
 import type { SpeciesTraits, SpeciesAgent, GeneticFitness } from './types';
+import type { RandomGenerator } from './random';
 
 // Curated ecological data representing real species parameters
 // In production, this would pull from IUCN, GBIF, NASA/NOAA APIs
@@ -129,14 +130,37 @@ export function getSpeciesTraits(name: string): SpeciesTraits | undefined {
   return SPECIES_DATABASE[name];
 }
 
-function generateGeneticFitness(optimized: boolean): GeneticFitness {
+
+function generateGeneticFitness(
+  optimized: boolean,
+  random: RandomGenerator
+): GeneticFitness {
   const base = optimized ? 0.7 : 0.5;
   const variance = optimized ? 0.15 : 0.25;
-  const cr = Math.min(1, Math.max(0.1, base + (Math.random() - 0.5) * variance));
-  const dr = Math.min(1, Math.max(0.1, base + (Math.random() - 0.5) * variance));
-  const rs = Math.min(1, Math.max(0.1, base + (Math.random() - 0.5) * variance));
-  return { climateResilience: cr, diseaseResistance: dr, reproductiveSuccess: rs, overall: (cr + dr + rs) / 3 };
+
+  const cr = Math.min(
+    1,
+    Math.max(0.1, base + (random() - 0.5) * variance)
+  );
+
+  const dr = Math.min(
+    1,
+    Math.max(0.1, base + (random() - 0.5) * variance)
+  );
+
+  const rs = Math.min(
+    1,
+    Math.max(0.1, base + (random() - 0.5) * variance)
+  );
+
+  return {
+    climateResilience: cr,
+    diseaseResistance: dr,
+    reproductiveSuccess: rs,
+    overall: (cr + dr + rs) / 3,
+  };
 }
+
 
 export function buildInteractionCoefficients(agents: SpeciesAgent[]): void {
   for (const agent of agents) {
@@ -157,21 +181,30 @@ export function buildInteractionCoefficients(agents: SpeciesAgent[]): void {
   }
 }
 
+
+
 export function createSpeciesAgent(
   speciesName: string,
   initialPopulation: number,
-  geneticallyOptimized: boolean
+  geneticallyOptimized: boolean,
+  random: RandomGenerator
 ): SpeciesAgent | null {
   const traits = SPECIES_DATABASE[speciesName];
+
   if (!traits) return null;
+
   return {
-    id: `${speciesName}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    id: speciesName,
     species: { ...traits },
     population: initialPopulation,
-    geneticFitness: generateGeneticFitness(geneticallyOptimized),
+    geneticFitness: generateGeneticFitness(
+      geneticallyOptimized,
+      random
+    ),
     interactionCoefficients: {},
   };
 }
+
 
 export function getTrophicInteractions(agents: SpeciesAgent[]) {
   const interactions: { source: string; target: string; type: 'predation' | 'competition' | 'mutualism'; strength: number }[] = [];

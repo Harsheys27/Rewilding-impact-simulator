@@ -19,21 +19,28 @@ const Index = () => {
   const [activeTab, setActiveTab] = useState<'simulation' | 'validation' | 'pipeline'>('simulation');
   const [config, setConfig] = useState<SimulationConfig | null>(null);
 
-  const handleRunSimulation = useCallback((simConfig: SimulationConfig) => {
+
+const handleRunSimulation = useCallback(
+  (simConfig: SimulationConfig) => {
     setIsRunning(true);
     setConfig(simConfig);
-    // Use setTimeout to allow UI to update
+
     setTimeout(() => {
       const res = runSimulation(
         simConfig.species,
         simConfig.climate,
         simConfig.years,
-        simConfig.monteCarloRuns
+        simConfig.monteCarloRuns,
+        simConfig.seed
       );
+
       setResult(res);
       setIsRunning(false);
     }, 500);
-  }, []);
+  },
+  []
+);
+
 
   const tabs = [
     { id: 'simulation' as const, label: 'Simulation', icon: Activity },

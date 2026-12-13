@@ -7,6 +7,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { getAvailableSpecies, getAvailableLocations, getLocationData, createSpeciesAgent } from '@/lib/dataPipeline';
 import type { SimulationConfig, ClimateScenario } from '@/lib/types';
+import { createSeededRandom } from '@/lib/random';
 
 interface Props {
   onRun: (config: SimulationConfig) => void;
@@ -47,12 +48,26 @@ export function SimulationControls({ onRun, isRunning }: Props) {
   const [climateScenario, setClimateScenario] = useState<ClimateScenario>('current');
   const [years, setYears] = useState(30);
   const [monteCarloRuns, setMonteCarloRuns] = useState(50);
+  const [seed, setSeed] = useState('42');
+
+const numericSeed = Number(seed);
+
+const isValidSeed =
+  seed.trim() !== '' &&
+  Number.isInteger(numericSeed) &&
+  numericSeed >= 0 &&
+  numericSeed <= 0xffffffff;
   const [useGeneticOptimization, setUseGeneticOptimization] = useState(false);
   const [addingSpecies, setAddingSpecies] = useState(false);
 
   const availableSpecies = getAvailableSpecies().filter(s => !selectedSpecies.find(ss => ss.name === s));
 
   const handleRun = () => {
+  if (!isValidSeed) return;
+
+  const random = createSeededRandom(
+  (numericSeed ^ 0x9e3779b9) >>> 0
+);
     const locData = getLocationData(location);
     const climateParams = {
       current: { scenario: 'current' as const, baseTemp: locData.baseTemp, tempChangePerYear: 0.02, precipitationChange: 1.0, extremeEventFrequency: 2 },
@@ -61,16 +76,26 @@ export function SimulationControls({ onRun, isRunning }: Props) {
     };
 
     const agents = selectedSpecies
-      .map(s => createSpeciesAgent(s.name, s.population, useGeneticOptimization))
-      .filter(Boolean) as NonNullable<ReturnType<typeof createSpeciesAgent>>[];
+  .map(s =>
+    createSpeciesAgent(
+      s.name,
+      s.population,
+      useGeneticOptimization,
+      random
+    )
+  )
+  .filter(Boolean) as NonNullable<
+    ReturnType<typeof createSpeciesAgent>
+  >[];
 
     onRun({
-      species: agents,
-      climate: climateParams[climateScenario],
-      years,
-      location,
-      monteCarloRuns,
-      useGeneticOptimization,
+  species: agents,
+  climate: climateParams[climateScenario],
+  years,
+  location,
+  monteCarloRuns,
+  useGeneticOptimization,
+        seed: numericSeed,
     });
   };
 
@@ -182,6 +207,41 @@ export function SimulationControls({ onRun, isRunning }: Props) {
       </div>
 
       {/* Genetic Optimization */}
+
+{/* Simulation Seed */}
+<div className="space-y-1">
+  <label
+    htmlFor="simulation-seed"
+    className="text-xs text-muted-foreground block"
+  >
+    Simulation Seed
+  </label>
+
+  <input
+    id="simulation-seed"
+    type="number"
+    min={0}
+    max={4294967295}
+    step={1}
+    value={seed}
+    onChange={e => setSeed(e.target.value)}
+    disabled={isRunning}
+    aria-invalid={!isValidSeed}
+    className="w-full bg-secondary border border-border rounded-md px-3 py-2 text-sm text-foreground"
+  />
+
+  <p className="text-xs text-muted-foreground">
+    Identical settings and seeds reproduce results.
+  </p>
+
+  {!isValidSeed && (
+    <p className="text-xs text-destructive">
+      Enter an integer between 0 and 4294967295.
+    </p>
+  )}
+</div>
+
+
       <div className="flex items-center justify-between">
         <div>
           <label className="text-xs text-foreground">Genetic Optimization</label>
@@ -193,7 +253,11 @@ export function SimulationControls({ onRun, isRunning }: Props) {
       {/* Run Button */}
       <Button
         onClick={handleRun}
-        disabled={isRunning || selectedSpecies.length === 0}
+        disabled={
+  isRunning ||
+  selectedSpecies.length === 0 ||
+  !isValidSeed
+}
         className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-display"
       >
         {isRunning ? (

@@ -1,3 +1,4 @@
+import { createSeededRandom, type RandomGenerator } from './random';
 import type { SpeciesAgent, ClimateParams, SimulationStep, SimulationResult, UncertaintyBand } from './types';
 import { buildInteractionCoefficients, getTrophicInteractions } from './dataPipeline';
 import { generateRecommendations } from './recommendationEngine';
@@ -14,7 +15,12 @@ function climateSurvivalModifier(agent: SpeciesAgent, temp: number): number {
   return 1.0 - 0.7 * ((diff - tolerance * 0.5) / (tolerance * 0.5));
 }
 
-function simulateOneRun(agents: SpeciesAgent[], climate: ClimateParams, years: number): SimulationStep[] {
+function simulateOneRun(
+  agents: SpeciesAgent[],
+  climate: ClimateParams,
+  years: number,
+  random: RandomGenerator
+): SimulationStep[] {
   // Deep clone agents
   const state = agents.map(a => ({
     ...a,
@@ -69,10 +75,10 @@ function simulateOneRun(agents: SpeciesAgent[], climate: ClimateParams, years: n
       const growthRate = r * logisticTerm + interactionEffect;
 
       // Stochastic noise (environmental)
-      const noise = 1 + (Math.random() - 0.5) * 0.15;
+      const noise = 1 + (random() - 0.5) * 0.15;
 
       // Extreme events
-      const extremeEvent = Math.random() < (climate.extremeEventFrequency / 100)
+      const extremeEvent = random() < (climate.extremeEventFrequency / 100)
         ? 0.85 : 1.0;
 
       const newPop = agent.population * (1 + growthRate) * noise * extremeEvent;
@@ -92,14 +98,21 @@ export function runSimulation(
   agents: SpeciesAgent[],
   climate: ClimateParams,
   years: number,
-  monteCarloRuns: number
+  monteCarloRuns: number,
+  seed: number = 42
 ): SimulationResult {
+
+  const random = createSeededRandom(seed);
+
   buildInteractionCoefficients(agents);
 
   const allRuns: SimulationStep[][] = [];
+
   for (let i = 0; i < monteCarloRuns; i++) {
-    allRuns.push(simulateOneRun(agents, climate, years));
+    allRuns.push(simulateOneRun(agents, climate, years, random));
   }
+
+
 
   // Aggregate: median run
   const medianRun = allRuns[Math.floor(allRuns.length / 2)];
@@ -144,7 +157,9 @@ export function runSimulation(
   const trophicInteractions = getTrophicInteractions(agents);
   const recommendations = generateRecommendations(agents, survivalProbabilities, ecosystemStability, climate);
 
+
   return {
+    seed,
     steps: medianRun,
     finalPopulations,
     survivalProbabilities,
