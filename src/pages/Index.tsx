@@ -109,7 +109,7 @@ const Index = () => {
     },
     {
       id: 'validation' as const,
-      label: 'Validation',
+      label: 'Research',
       icon: Shield,
     },
     {
