@@ -1,91 +1,116 @@
-import type { SpeciesAgent, ClimateParams, Recommendation } from './types';
+import type {
+  SpeciesAgent,
+  ClimateParams,
+  Recommendation,
+} from './types';
 
 export function generateRecommendations(
   agents: SpeciesAgent[],
   survivalProbs: Record<string, number>,
   ecosystemStability: number,
-  climate: ClimateParams
+  climate: ClimateParams,
 ): Recommendation[] {
-  const recs: Recommendation[] = [];
+  const recommendations: Recommendation[] = [];
 
-  // Per-species recommendations
   for (const agent of agents) {
-    const prob = survivalProbs[agent.species.name] ?? 0;
+    const name = agent.species.name;
+    const probability = survivalProbs[name];
 
-    if (prob < 0.3) {
-      recs.push({
+    if (
+      !Number.isFinite(probability) ||
+      probability < 0 ||
+      probability > 1
+    ) {
+      recommendations.push({
         type: 'delay',
         priority: 'high',
-        title: `Delay ${agent.species.name} reintroduction`,
-        description: `Survival probability is critically low (${(prob * 100).toFixed(0)}%). Consider habitat restoration before reintroduction.`,
-        metric: prob,
+        title: `Insufficient results for ${name}`,
+        description:
+          'A valid endpoint persistence estimate is unavailable. ' +
+          'Verify simulation inputs and results.',
       });
-    } else if (prob < 0.6) {
-      recs.push({
-        type: 'genetic',
-        priority: 'medium',
-        title: `Increase genetic diversity for ${agent.species.name}`,
-        description: `Moderate survival risk. Genetic fitness score: ${(agent.geneticFitness.overall * 100).toFixed(0)}%. Consider sourcing from multiple populations.`,
-        metric: agent.geneticFitness.overall,
-      });
-    } else {
-      recs.push({
-        type: 'proceed',
-        priority: 'low',
-        title: `${agent.species.name} reintroduction viable`,
-        description: `Good survival probability (${(prob * 100).toFixed(0)}%). Conditions are favorable for reintroduction.`,
-        metric: prob,
-      });
+
+      continue;
     }
 
-    // Population size recommendations
-    const optimalPop = Math.round(agent.species.carryingCapacity * 0.15);
-    if (agent.population < optimalPop * 0.5) {
-      recs.push({
+    const percentage = (probability * 100).toFixed(1);
+
+    recommendations.push({
+      type: 'population',
+      priority: probability < 0.3
+        ? 'high'
+        : probability < 0.6
+          ? 'medium'
+          : 'low',
+      title: `Endpoint persistence: ${name}`,
+      description:
+        `${percentage}% of simulated runs retain at least one ` +
+        'individual at the final year. Compare alternative ' +
+        'starting populations and parameter assumptions. ' +
+        'This estimate does not establish reintroduction viability.',
+      metric: probability,
+    });
+
+    if (agent.population === 0) {
+      recommendations.push({
         type: 'population',
-        priority: 'high',
-        title: `Increase initial ${agent.species.name} population`,
-        description: `Current starting population (${agent.population}) is below recommended minimum (${optimalPop}). Allee effects may cause decline.`,
-        metric: optimalPop,
+        priority: 'medium',
+        title: `Zero initial abundance: ${name}`,
+        description:
+          'The model treats extinction as absorbing. ' +
+          'Without an explicit introduction or migration event, ' +
+          'this species cannot recover from zero.',
       });
     }
   }
 
-  // Ecosystem-level recommendations
-  if (ecosystemStability < 0.4) {
-    recs.push({
-      type: 'delay',
-      priority: 'high',
-      title: 'Ecosystem instability detected',
-      description: `Stability score: ${(ecosystemStability * 100).toFixed(0)}%. Consider phased reintroduction to reduce cascading disruptions.`,
-      metric: ecosystemStability,
-    });
-  }
+  recommendations.push({
+    type: 'timing',
+    priority: ecosystemStability < 0.4
+      ? 'high'
+      : 'medium',
+    title: 'Review population stability',
+    description:
+      `The representative trajectory has a recent-window ` +
+      `stability proxy of ${(ecosystemStability * 100).toFixed(1)}%. ` +
+      'This combines persistence and relative abundance ' +
+      'variability. It does not measure overall ecosystem health.',
+    metric: ecosystemStability,
+  });
 
-  // Climate-specific
-  if (climate.scenario === 'rcp85') {
-    recs.push({
-      type: 'genetic',
-      priority: 'high',
-      title: 'Climate-adapted genetics recommended',
-      description: 'Under RCP 8.5 warming, select for climate-resilient phenotypes. Consider assisted gene flow from warmer-adapted populations.',
-    });
-  }
-
-  // Timing
-  const predators = agents.filter(a => a.species.trophicLevel >= 3);
-  const herbivores = agents.filter(a => a.species.trophicLevel <= 2);
-  if (predators.length > 0 && herbivores.length > 0) {
-    recs.push({
+  if (
+    climate.tempChangePerYear !== 0 ||
+    climate.precipitationChange !== 1 ||
+    climate.extremeEventFrequency > 0
+  ) {
+    recommendations.push({
       type: 'timing',
       priority: 'medium',
-      title: 'Stagger predator reintroduction',
-      description: 'Introduce herbivore populations 2-3 years before apex predators to establish prey base and reduce initial predator mortality.',
+      title: 'Compare alternative climate scenarios',
+      description:
+        'Repeat the simulation with alternative temperature, ' +
+        'precipitation and extreme-event assumptions. ' +
+        'Climate response parameters require empirical calibration.',
     });
   }
 
-  return recs.sort((a, b) => {
-    const p = { high: 0, medium: 1, low: 2 };
-    return p[a.priority] - p[b.priority];
+  recommendations.push({
+    type: 'timing',
+    priority: 'medium',
+    title: 'Validate before conservation decisions',
+    description:
+      'Compare model predictions with independent field observations. ' +
+      'Outputs are exploratory and should not be used alone ' +
+      'to authorize wildlife management interventions.',
   });
+
+  const priorities = {
+    high: 0,
+    medium: 1,
+    low: 2,
+  };
+
+  return recommendations.sort(
+    (a, b) => priorities[a.priority] - priorities[b.priority],
+  );
 }

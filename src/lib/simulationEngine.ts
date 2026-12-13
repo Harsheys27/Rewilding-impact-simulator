@@ -1,4 +1,8 @@
 import {
+  calculatePersistence,
+  calculateEcosystemStability,
+} from './ecosystemMetrics';
+import {
   annualEventProbability,
   climateResponse,
   isExtinct,
@@ -57,17 +61,10 @@ function simulateOneRun(
       if (isExtinct(agent.population)) extinctions.push(agent.species.name);
     }
 
-    // Ecosystem health: diversity + stability
-    const totalPop = assertFinitePopulationValue(
-      Object.values(pops).reduce((a, b) => a + b, 0),
-      'total ecosystem population',
+    // Legacy output field: species persistence proxy.
+    const ecosystemHealth = calculatePersistence(
+      Object.values(pops),
     );
-    const speciesAlive = state.filter(a => !isExtinct(a.population)).length;
-    const diversity = speciesAlive / state.length;
-    const popBalance = totalPop > 0
-      ? 1 - (Math.max(...Object.values(pops)) - Math.min(...Object.values(pops))) / (totalPop + 1)
-      : 0;
-    const ecosystemHealth = Math.max(0, Math.min(1, diversity * 0.6 + popBalance * 0.4));
 
     steps.push({ year: y, populations: { ...pops }, ecosystemHealth, temperature: temp, extinctions });
 
@@ -248,9 +245,12 @@ const random = createSeededRandom(seed);
   const lastStep = representativeRun[representativeRun.length - 1];
   const finalPopulations = lastStep?.populations ?? {};
 
-  // Ecosystem stability: average health over last 10 years
-  const last10 = representativeRun.slice(-10);
-  const ecosystemStability = last10.reduce((a, s) => a + s.ecosystemHealth, 0) / last10.length;
+  // Recent-window persistence and temporal stability proxy.
+  const ecosystemStability = calculateEcosystemStability(
+    representativeRun,
+    speciesNames,
+    10,
+  );
 
   const trophicInteractions = describeEcologicalInteractions(agents);
   const recommendations = generateRecommendations(agents, survivalProbabilities, ecosystemStability, climate);
