@@ -25,6 +25,11 @@ import {
   PopulationDynamicsError,
 } from './populationDynamics';
 
+export interface AnnualClimateForcing {
+  temperatureC: number;
+  precipitationRatio: number;
+}
+
 function getClimateTemp(climate: ClimateParams, year: number): number {
   return climate.baseTemp + climate.tempChangePerYear * year;
 }
@@ -33,7 +38,8 @@ function simulateOneRun(
   agents: SpeciesAgent[],
   climate: ClimateParams,
   years: number,
-  random: RandomGenerator
+  random: RandomGenerator,
+  forcing?: readonly AnnualClimateForcing[]
 ): SimulationStep[] {
   // Deep clone agents
   const state = agents.map(a => ({
@@ -48,7 +54,7 @@ function simulateOneRun(
 
   for (let y = 0; y <= years; y++) {
     const temp = assertFinitePopulationValue(
-      getClimateTemp(climate, y),
+      forcing?.[y]?.temperatureC ?? getClimateTemp(climate, y),
       'simulation temperature',
     );
     const pops: Record<string, number> = {};
@@ -78,10 +84,21 @@ function simulateOneRun(
 
     const effects = calculateEcologicalEffects(snapshot);
 
+    const annualClimate = forcing
+      ? {
+          ...climate,
+          precipitationChange: forcing[y + 1].precipitationRatio,
+        }
+      : climate;
+
+    const transitionTemperature = forcing
+      ? forcing[y + 1].temperatureC
+      : temp;
+
     const nextPopulations = snapshot.map((agent, index) => {
       if (isExtinct(agent.population)) return 0;
 
-      const climateMod = climateResponse(agent, climate, temp);
+      const climateMod = climateResponse(agent, annualClimate, transitionTemperature);
       const effect = effects[index];
 
       const effectiveBirthRate =
@@ -130,7 +147,8 @@ export function runSimulation(
   climate: ClimateParams,
   years: number,
   monteCarloRuns: number,
-  seed: number = 42
+  seed: number = 42,
+  forcing?: readonly AnnualClimateForcing[]
 ): SimulationResult {
 
   assertValidSimulationInputs(
@@ -140,6 +158,26 @@ export function runSimulation(
   monteCarloRuns,
   seed
 );
+
+if (forcing !== undefined) {
+  if (
+    !Array.isArray(forcing) ||
+    forcing.length !== years + 1
+  ) {
+    throw new RangeError('Historical forcing must cover every recorded year.');
+  }
+
+  for (const record of forcing) {
+    if (
+      !record ||
+      !Number.isFinite(record.temperatureC) ||
+      !Number.isFinite(record.precipitationRatio) ||
+      record.precipitationRatio < 0
+    ) {
+      throw new RangeError('Invalid historical climate forcing.');
+    }
+  }
+}
 
 agents = agents
   .map(agent => ({
@@ -198,7 +236,7 @@ const random = createSeededRandom(seed);
   const allRuns: SimulationStep[][] = [];
 
   for (let i = 0; i < monteCarloRuns; i++) {
-    allRuns.push(simulateOneRun(agents, climate, years, random));
+    allRuns.push(simulateOneRun(agents, climate, years, random, forcing));
   }
 
 
