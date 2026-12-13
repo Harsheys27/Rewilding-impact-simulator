@@ -1,3 +1,4 @@
+import { assertValidSimulationInputs } from './simulationInputValidator';
 import { createSeededRandom, type RandomGenerator } from './random';
 import type { SpeciesAgent, ClimateParams, SimulationStep, SimulationResult, UncertaintyBand } from './types';
 import { buildInteractionCoefficients, getTrophicInteractions } from './dataPipeline';
@@ -102,9 +103,22 @@ export function runSimulation(
   seed: number = 42
 ): SimulationResult {
 
-  const random = createSeededRandom(seed);
+  assertValidSimulationInputs(
+  agents,
+  climate,
+  years,
+  monteCarloRuns,
+  seed
+);
 
-  buildInteractionCoefficients(agents);
+agents = agents.map(agent => ({
+  ...agent,
+  interactionCoefficients: {},
+}));
+
+const random = createSeededRandom(seed);
+
+buildInteractionCoefficients(agents);
 
   const allRuns: SimulationStep[][] = [];
 
