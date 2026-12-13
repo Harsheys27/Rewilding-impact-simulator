@@ -1,7 +1,11 @@
 import { assertValidSimulationInputs } from './simulationInputValidator';
 import { createSeededRandom, type RandomGenerator } from './random';
 import type { SpeciesAgent, ClimateParams, SimulationStep, SimulationResult, UncertaintyBand } from './types';
-import { buildInteractionCoefficients, getTrophicInteractions } from './dataPipeline';
+import {
+  calculateEcologicalEffects,
+  describeEcologicalInteractions,
+  ECOLOGICAL_PARAMETERS,
+} from './ecologicalInteractions';
 import { generateRecommendations } from './recommendationEngine';
 import {
   advancePopulation,
@@ -69,69 +73,57 @@ function simulateOneRun(
     // The final recorded year requires no further update.
     if (y === years) break;
 
-    // Advance demographics using Population Dynamics V2.
-    // Ecological and stochastic modifiers remain provisional.
-    for (const agent of state) {
-      if (agent.population < 1) { agent.population = 0; continue; }
+    // All calculations read the same annual state.
+    const snapshot = Object.freeze(
+      state.map(agent => Object.freeze({ ...agent })),
+    );
+
+    const effects = calculateEcologicalEffects(snapshot);
+
+    const nextPopulations = snapshot.map((agent, index) => {
+      if (agent.population < 1) return 0;
 
       const climateMod = climateSurvivalModifier(agent, temp);
-      const K = agent.species.carryingCapacity;
+      const effect = effects[index];
+
       const effectiveBirthRate =
         agent.species.birthRate *
         agent.geneticFitness.reproductiveSuccess *
-        climateMod;
+        climateMod *
+        effect.birthMultiplier;
 
       const effectiveDeathRate =
         agent.species.deathRate *
-        (1 - agent.geneticFitness.diseaseResistance * 0.3);
-
-      // Interaction effects
-      let interactionEffect = 0;
-      for (const other of state) {
-        if (other.id === agent.id || other.population < 1) continue;
-        const coeff = agent.interactionCoefficients[other.species.name] || 0;
-        interactionEffect += coeff * other.population;
-      }
+        (1 - agent.geneticFitness.diseaseResistance * 0.3) +
+        effect.additionalMortality;
 
       const demographicPopulation = advancePopulation({
         population: agent.population,
         birthRate: effectiveBirthRate,
         deathRate: effectiveDeathRate,
-        carryingCapacity: K,
+        carryingCapacity: agent.species.carryingCapacity,
       }, 1);
 
-      // Preserve the legacy interaction multiplier temporarily.
-      // Its ecological formulation will be replaced separately.
-      const interactionMultiplier = Math.max(
-        0,
-        assertFinitePopulationValue(
-          1 + interactionEffect,
-          'ecological interaction multiplier',
-        ),
-      );
-
-      // Stochastic noise (environmental)
       const noise = 1 + (random() - 0.5) * 0.15;
 
-      // Extreme events
-      const extremeEvent = random() < (climate.extremeEventFrequency / 100)
-        ? 0.85 : 1.0;
+      const extremeEvent =
+        random() < climate.extremeEventFrequency / 100
+          ? 0.85 : 1.0;
 
       const newPop = assertFinitePopulationValue(
-        demographicPopulation *
-          interactionMultiplier *
-          noise *
-          extremeEvent,
+        demographicPopulation * noise * extremeEvent,
         'population after ecological and stochastic effects',
       );
 
-      agent.population = newPop;
+      return newPop < 20 && newPop > 0
+        ? newPop * 0.95
+        : newPop;
+    });
 
-      // Allee effect (small populations struggle)
-      if (agent.population < 20 && agent.population > 0) {
-        agent.population *= 0.95;
-      }
-    }
+    // Commit every population only after all calculations.
+    state.forEach((agent, index) => {
+      agent.population = nextPopulations[index];
+    });
   }
 
   return steps;
@@ -153,21 +145,28 @@ export function runSimulation(
   seed
 );
 
-agents = agents.map(agent => ({
-  ...agent,
-  interactionCoefficients: {},
-}));
+agents = agents
+  .map(agent => ({
+    ...agent,
+    interactionCoefficients: {},
+  }))
+  .sort((a, b) =>
+    a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+  );
 
 const random = createSeededRandom(seed);
 
-buildInteractionCoefficients(agents);
+
 
   // Conservative upper bound on demographic integration work.
-  // Climate and genetic modifiers cannot increase baseline rates.
+  // Include upper bounds on ecological rate modifiers.
   const estimatedSubstepsPerYear = agents.reduce((total, agent) => {
     const maximumRate = Math.max(
-      agent.species.birthRate,
-      agent.species.deathRate,
+      agent.species.birthRate *
+        (1 + ECOLOGICAL_PARAMETERS.MAX_PREDATOR_BIRTH_BENEFIT),
+      agent.species.deathRate +
+        ECOLOGICAL_PARAMETERS.MAX_PREDATION_MORTALITY +
+        ECOLOGICAL_PARAMETERS.MAX_COMPETITION_MORTALITY,
     );
 
     const substeps = Math.max(
@@ -251,7 +250,7 @@ buildInteractionCoefficients(agents);
   const last10 = medianRun.slice(-10);
   const ecosystemStability = last10.reduce((a, s) => a + s.ecosystemHealth, 0) / last10.length;
 
-  const trophicInteractions = getTrophicInteractions(agents);
+  const trophicInteractions = describeEcologicalInteractions(agents);
   const recommendations = generateRecommendations(agents, survivalProbabilities, ecosystemStability, climate);
 
 
