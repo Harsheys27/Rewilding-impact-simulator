@@ -10,7 +10,7 @@ export function PipelineViewer() {
       <div className="panel">
         <h2 className="text-lg font-display text-foreground mb-1">Data Preprocessing Pipeline</h2>
         <p className="text-sm text-muted-foreground mb-6">
-          Species traits and environmental data are ingested, transformed, and validated before simulation.
+          The simulator currently uses provisional species traits and environmental parameters. External dataset integration and empirical validation are pending.
         </p>
 
         <div className="space-y-4">
