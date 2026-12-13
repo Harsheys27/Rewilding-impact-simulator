@@ -1,3 +1,10 @@
+import {
+  annualEventProbability,
+  climateResponse,
+  isExtinct,
+  quantile,
+  selectRepresentativeRun,
+} from './simulationModels';
 import { assertValidSimulationInputs } from './simulationInputValidator';
 import { createSeededRandom, type RandomGenerator } from './random';
 import type { SpeciesAgent, ClimateParams, SimulationStep, SimulationResult, UncertaintyBand } from './types';
@@ -16,14 +23,6 @@ import {
 
 function getClimateTemp(climate: ClimateParams, year: number): number {
   return climate.baseTemp + climate.tempChangePerYear * year;
-}
-
-function climateSurvivalModifier(agent: SpeciesAgent, temp: number): number {
-  const diff = Math.abs(temp - agent.species.climateOptimalTemp);
-  const tolerance = agent.species.climateTolerance * (0.5 + 0.5 * agent.geneticFitness.climateResilience);
-  if (diff <= tolerance * 0.5) return 1.0;
-  if (diff >= tolerance) return 0.3;
-  return 1.0 - 0.7 * ((diff - tolerance * 0.5) / (tolerance * 0.5));
 }
 
 function simulateOneRun(
@@ -52,8 +51,10 @@ function simulateOneRun(
     const extinctions: string[] = [];
 
     for (const agent of state) {
-      pops[agent.species.name] = Math.round(agent.population);
-      if (agent.population < 1) extinctions.push(agent.species.name);
+      pops[agent.species.name] = isExtinct(agent.population)
+        ? 0
+        : Math.round(agent.population);
+      if (isExtinct(agent.population)) extinctions.push(agent.species.name);
     }
 
     // Ecosystem health: diversity + stability
@@ -61,7 +62,7 @@ function simulateOneRun(
       Object.values(pops).reduce((a, b) => a + b, 0),
       'total ecosystem population',
     );
-    const speciesAlive = state.filter(a => a.population >= 1).length;
+    const speciesAlive = state.filter(a => !isExtinct(a.population)).length;
     const diversity = speciesAlive / state.length;
     const popBalance = totalPop > 0
       ? 1 - (Math.max(...Object.values(pops)) - Math.min(...Object.values(pops))) / (totalPop + 1)
@@ -81,9 +82,9 @@ function simulateOneRun(
     const effects = calculateEcologicalEffects(snapshot);
 
     const nextPopulations = snapshot.map((agent, index) => {
-      if (agent.population < 1) return 0;
+      if (isExtinct(agent.population)) return 0;
 
-      const climateMod = climateSurvivalModifier(agent, temp);
+      const climateMod = climateResponse(agent, climate, temp);
       const effect = effects[index];
 
       const effectiveBirthRate =
@@ -107,7 +108,7 @@ function simulateOneRun(
       const noise = 1 + (random() - 0.5) * 0.15;
 
       const extremeEvent =
-        random() < climate.extremeEventFrequency / 100
+        random() < annualEventProbability(climate.extremeEventFrequency)
           ? 0.85 : 1.0;
 
       const newPop = assertFinitePopulationValue(
@@ -115,9 +116,7 @@ function simulateOneRun(
         'population after ecological and stochastic effects',
       );
 
-      return newPop < 20 && newPop > 0
-        ? newPop * 0.95
-        : newPop;
+      return isExtinct(newPop) ? 0 : newPop;
     });
 
     // Commit every population only after all calculations.
@@ -207,8 +206,11 @@ const random = createSeededRandom(seed);
 
 
 
-  // Aggregate: median run
-  const medianRun = allRuns[Math.floor(allRuns.length / 2)];
+  // Select an actual run nearest to median final abundances.
+  const representativeRun = selectRepresentativeRun(
+    allRuns,
+    agents.map(agent => agent.species.name),
+  );
 
   // Compute uncertainty bands
   const speciesNames = agents.map(a => a.species.name);
@@ -225,10 +227,10 @@ const random = createSeededRandom(seed);
           values.reduce((a, b) => a + b / n, 0),
           'mean population',
         ),
-        lower5: values[Math.floor(n * 0.05)] ?? 0,
-        upper95: values[Math.floor(n * 0.95)] ?? 0,
-        lower25: values[Math.floor(n * 0.25)] ?? 0,
-        upper75: values[Math.floor(n * 0.75)] ?? 0,
+        lower5: quantile(values, 0.05),
+        upper95: quantile(values, 0.95),
+        lower25: quantile(values, 0.25),
+        upper75: quantile(values, 0.75),
       });
     }
   }
@@ -238,16 +240,16 @@ const random = createSeededRandom(seed);
   for (const sp of speciesNames) {
     const survived = allRuns.filter(run => {
       const lastStep = run[run.length - 1];
-      return (lastStep?.populations[sp] ?? 0) > 10;
+      return !isExtinct(lastStep?.populations[sp] ?? 0);
     }).length;
     survivalProbabilities[sp] = survived / allRuns.length;
   }
 
-  const lastStep = medianRun[medianRun.length - 1];
+  const lastStep = representativeRun[representativeRun.length - 1];
   const finalPopulations = lastStep?.populations ?? {};
 
   // Ecosystem stability: average health over last 10 years
-  const last10 = medianRun.slice(-10);
+  const last10 = representativeRun.slice(-10);
   const ecosystemStability = last10.reduce((a, s) => a + s.ecosystemHealth, 0) / last10.length;
 
   const trophicInteractions = describeEcologicalInteractions(agents);
@@ -256,7 +258,7 @@ const random = createSeededRandom(seed);
 
   return {
     seed,
-    steps: medianRun,
+    steps: representativeRun,
     finalPopulations,
     survivalProbabilities,
     ecosystemStability,
