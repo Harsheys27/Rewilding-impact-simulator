@@ -38,3 +38,6 @@ coverage/
 /data/raw/yellowstone/*.pdf
 
 /data/raw/yellowstone/*.txt
+
+# Local climate source snapshots
+/data/raw/climate/
