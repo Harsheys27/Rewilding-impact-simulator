@@ -127,3 +127,82 @@ real-world predictive accuracy.
 
 These extensions will be implemented and evaluated
 in subsequent redevelopment milestones.
+
+## 10. Numerical integration
+
+The deterministic population model uses exponential
+midpoint integration with bounded substeps.
+
+The per-capita growth function is:
+
+g(N) = b * max(0, 1 - N/K) - d
+
+For each numerical substep of duration h:
+
+N_mid = N * exp(g(N) * h/2)
+
+N_next = N * exp(g(N_mid) * h)
+
+### Computational safeguards
+
+- Maximum nominal substep duration: 0.1 years.
+- Maximum demographic rate-step product: 0.1.
+- Maximum substeps per integration call: 10,000.
+- Nonfinite numerical results are rejected.
+- Negative input populations are rejected.
+- Zero population remains zero.
+- No arbitrary upper population cap is imposed.
+
+These limits are provisional computational settings,
+not empirically established biological constraints.
+
+Floating-point underflow may produce zero abundance
+for extremely small populations.
+
+Aggregate simulation workload must be evaluated
+before production deployment.
+
+## 11. Equilibrium clarification
+
+The density scale K is not necessarily the
+equilibrium population.
+
+For positive birth and death rates with b > d,
+the positive equilibrium is:
+
+N_eq = K * (1 - d/b)
+
+When d >= b and d > 0, there is no positive
+equilibrium.
+
+When b > 0 and d = 0, every population at or
+above K is stationary.
+
+When both demographic rates are zero, every
+nonnegative population is stationary.
+
+## 12. Mathematical verification
+
+The standalone population dynamics implementation
+has passed:
+
+- 24 demographic rate tests.
+- 23 numerical integration tests.
+- 40 mathematical regression tests.
+- 500 demographic parameter combinations.
+
+Selected analytical comparison cases satisfy a
+relative numerical error threshold of 0.001 (0.1%).
+
+Additional tests verify equilibrium convergence,
+deterministic behaviour, nonnegative abundance,
+invalid inputs and numerical boundaries.
+
+These results establish numerical verification
+for the tested cases only.
+
+They do not establish empirical predictive accuracy
+or validate the model against real wildlife data.
+
+Scientific calibration and external validation
+remain separate redevelopment milestones.
