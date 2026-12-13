@@ -33,3 +33,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Local scientific source documents
+/data/raw/yellowstone/*.pdf
