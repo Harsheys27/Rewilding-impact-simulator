@@ -8,6 +8,13 @@
       "when": 1797217998050,
       "tag": "0000_lush_blob",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797218546247,
+      "tag": "0001_first_miracleman",
+      "breakpoints": true
     }
   ]
 }

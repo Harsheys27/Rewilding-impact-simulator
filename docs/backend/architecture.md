@@ -68,3 +68,58 @@ A forced downgrade is not applied because it introduces
 breaking migration tooling changes.
 
 Remediation remains pending before production release.
+
+## Scientific execution
+
+POST /api/v1/experiments/:id/run
+POST /api/v1/experiments/:id/cancel
+
+Draft experiments undergo scientific validation before
+entering the execution queue.
+
+The existing TypeScript simulation engine executes in
+Node.js worker threads rather than the API main thread.
+
+Completed results and resolved simulation parameters
+are persisted in PostgreSQL.
+
+The initial research protocol is the existing Yellowstone
+calibration and sensitivity experiment.
+
+## Job lifecycle
+
+draft -> queued -> running -> completed
+
+Queued and running experiments can be cancelled.
+Execution errors and timeouts produce failed status.
+
+Interrupted queued and running experiments are marked
+failed during normal server startup recovery.
+
+## Operational limits
+
+- Single API process
+- One concurrent worker
+- Maximum 20 queued jobs
+- 120-second execution timeout
+- 512 MB worker old-generation heap limit
+
+These limits are provisional and require load testing.
+The worker heap limit is not a total process memory limit.
+
+## Reproducibility
+
+Simulation seeds, resolved agents, configuration and
+engine version are recorded with completed results.
+
+The engine version remains manually maintained.
+Cryptographic source and dataset fingerprints are pending.
+
+## Outstanding work
+
+Distributed execution, durable automatic retries,
+database outage recovery, authentication, user ownership,
+rate limiting and frontend integration remain pending.
+
+Scientific results are experimental and are not
+independently validated forecasts.

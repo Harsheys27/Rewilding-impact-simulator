@@ -3,7 +3,10 @@ import Fastify from 'fastify';
 import { healthRoutes } from './routes/health';
 import { experimentRoutes } from './routes/experiments';
 
-export function buildApp(logger = true) {
+import { JobManager } from './jobs/jobManager';
+import { executionRoutes } from './routes/execution';
+
+export function buildApp(logger = true, recoverJobs = false) {
   const app = Fastify({
     logger,
     bodyLimit: 256 * 1024,
@@ -40,6 +43,23 @@ export function buildApp(logger = true) {
 
   app.register(experimentRoutes, {
     prefix: '/api/v1',
+  });
+
+  const jobs = new JobManager();
+
+  app.addHook('onReady', async () => {
+    if (recoverJobs) {
+      await jobs.recover();
+    }
+  });
+
+  app.addHook('onClose', async () => {
+    await jobs.close();
+  });
+
+  app.register(executionRoutes, {
+    prefix: '/api/v1',
+    jobs,
   });
 
   return app;

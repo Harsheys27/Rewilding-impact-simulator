@@ -6,7 +6,7 @@ import {
   closeDatabase,
 } from './db';
 
-const app = buildApp();
+const app = buildApp(true, true);
 
 app.addHook('onClose', async () => {
   await closeDatabase();

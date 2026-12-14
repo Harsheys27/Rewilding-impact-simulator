@@ -19,7 +19,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "server:test": "tsx --test server/tests/*.test.ts"
+    "server:test": "tsx --test --test-concurrency=1 server/tests/*.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.11",

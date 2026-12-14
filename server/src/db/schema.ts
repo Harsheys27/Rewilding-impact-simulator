@@ -42,6 +42,21 @@ export const experiments = pgTable(
       length: 64,
     }).notNull(),
 
+    errorMessage: varchar('error_message', {
+      length: 1000,
+    }),
+
+    startedAt: timestamp('started_at', {
+      withTimezone: true,
+    }),
+
+    completedAt: timestamp('completed_at', {
+      withTimezone: true,
+    }),
+
+    provenance: jsonb('provenance')
+      .$type<Record<string, unknown>>(),
+
     createdAt: timestamp('created_at', {
       withTimezone: true,
     }).defaultNow().notNull(),
