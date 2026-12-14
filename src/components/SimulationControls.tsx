@@ -31,7 +31,11 @@ export function SimulationControls({ onRun, isRunning }: Props) {
     // Support format: "Name:pop,Name:pop" or just "Name"
     return urlSpecies.split(',').map(entry => {
       const [name, popStr] = entry.split(':');
-      return { name: name.trim(), population: parseInt(popStr) || 50 };
+      const population = Number.parseInt(popStr, 10);
+      return {
+        name: name.trim(),
+        population: Number.isNaN(population) ? 50 : population,
+      };
     }).filter(e => e.name);
   };
 
@@ -62,8 +66,25 @@ const isValidSeed =
 
   const availableSpecies = getAvailableSpecies().filter(s => !selectedSpecies.find(ss => ss.name === s));
 
+  const invalidSpecies = selectedSpecies.filter(
+    species =>
+      !getAvailableSpecies().includes(species.name) ||
+      !Number.isInteger(species.population) ||
+      species.population < 0 ||
+      species.population > 1_000_000_000,
+  );
+
+  const hasDuplicateSpecies =
+    new Set(selectedSpecies.map(s => s.name)).size !==
+    selectedSpecies.length;
+
   const handleRun = () => {
-  if (!isValidSeed) return;
+  if (
+    !isValidSeed ||
+    invalidSpecies.length > 0 ||
+    hasDuplicateSpecies ||
+    selectedSpecies.length === 0
+  ) return;
 
   const random = createSeededRandom(
   (numericSeed ^ 0x9e3779b9) >>> 0
@@ -100,16 +121,16 @@ const isValidSeed =
   };
 
   return (
-    <div className="panel space-y-4">
+    <div className="panel space-y-6">
       <h2 className="data-label flex items-center gap-2">
-        <Settings2 className="w-4 h-4" /> Simulation Parameters
+        <Settings2 className="w-4 h-4" /> Experiment configuration
       </h2>
 
       {/* Location */}
       <div>
         <label className="text-xs text-muted-foreground mb-1 block">Location</label>
         <Select value={location} onValueChange={setLocation}>
-          <SelectTrigger className="bg-secondary border-border">
+          <SelectTrigger aria-label="Study location" className="bg-secondary border-border">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -124,7 +145,7 @@ const isValidSeed =
       <div>
         <label className="text-xs text-muted-foreground mb-1 block">Climate Scenario</label>
         <Select value={climateScenario} onValueChange={(v) => setClimateScenario(v as ClimateScenario)}>
-          <SelectTrigger className="bg-secondary border-border">
+          <SelectTrigger aria-label="Climate scenario" className="bg-secondary border-border">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -140,10 +161,11 @@ const isValidSeed =
         <label className="text-xs text-muted-foreground mb-1 block">Species ({selectedSpecies.length})</label>
         <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
           {selectedSpecies.map((sp, i) => (
-            <div key={sp.name} className="bg-secondary rounded-md p-2">
+            <div key={`${sp.name}-${i}`} className="bg-secondary rounded-md p-2">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-sm font-medium text-foreground truncate">{sp.name}</span>
                 <button
+                  aria-label={`Remove ${sp.name}`}
                   onClick={() => setSelectedSpecies(prev => prev.filter((_, idx) => idx !== i))}
                   className="text-muted-foreground hover:text-destructive transition-colors flex-shrink-0"
                 >
@@ -154,6 +176,10 @@ const isValidSeed =
                 <span className="text-xs text-muted-foreground w-8">Pop:</span>
                 <input
                   type="number"
+                  aria-label={`${sp.name} initial population`}
+                  min={0}
+                  max={1000000000}
+                  step={1}
                   value={sp.population}
                   onChange={(e) => {
                     const val = parseInt(e.target.value) || 0;
@@ -167,7 +193,7 @@ const isValidSeed =
 
           {addingSpecies && availableSpecies.length > 0 ? (
             <Select onValueChange={(v) => { setSelectedSpecies(prev => [...prev, { name: v, population: 50 }]); setAddingSpecies(false); }}>
-              <SelectTrigger className="bg-secondary border-border">
+              <SelectTrigger aria-label="Add species" className="bg-secondary border-border">
                 <SelectValue placeholder="Select species..." />
               </SelectTrigger>
               <SelectContent>
@@ -194,7 +220,7 @@ const isValidSeed =
           <label className="text-xs text-muted-foreground">Simulation Duration</label>
           <span className="text-xs text-primary font-display">{years} years</span>
         </div>
-        <Slider value={[years]} onValueChange={([v]) => setYears(v)} min={10} max={100} step={5} />
+        <Slider aria-label="Simulation duration in years" value={[years]} onValueChange={([v]) => setYears(v)} min={10} max={100} step={5} />
       </div>
 
       {/* Monte Carlo Runs */}
@@ -203,10 +229,10 @@ const isValidSeed =
           <label className="text-xs text-muted-foreground">Monte Carlo Runs</label>
           <span className="text-xs text-primary font-display">{monteCarloRuns}</span>
         </div>
-        <Slider value={[monteCarloRuns]} onValueChange={([v]) => setMonteCarloRuns(v)} min={10} max={200} step={10} />
+        <Slider aria-label="Monte Carlo runs" value={[monteCarloRuns]} onValueChange={([v]) => setMonteCarloRuns(v)} min={10} max={200} step={10} />
       </div>
 
-      {/* Genetic Optimization */}
+      {/* Hypothetical genetic fitness */}
 
 {/* Simulation Seed */}
 <div className="space-y-1">
@@ -244,11 +270,23 @@ const isValidSeed =
 
       <div className="flex items-center justify-between">
         <div>
-          <label className="text-xs text-foreground">Genetic Optimization</label>
-          <p className="text-xs text-muted-foreground">CRISPR-enhanced fitness</p>
+          <label className="text-xs text-foreground">Hypothetical genetic fitness</label>
+          <p className="text-xs text-muted-foreground">Experimental fitness adjustment; not a gene-editing model</p>
         </div>
-        <Switch checked={useGeneticOptimization} onCheckedChange={setUseGeneticOptimization} />
+        <Switch aria-label="Hypothetical genetic fitness" checked={useGeneticOptimization} onCheckedChange={setUseGeneticOptimization} />
       </div>
+
+      {(invalidSpecies.length > 0 || hasDuplicateSpecies) && (
+        <div role="alert" className="science-note">
+          Use supported, unique species with integer populations
+          between zero and one billion.
+        </div>
+      )}
+
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Climate scenarios and demographic parameters are
+        provisional model assumptions.
+      </p>
 
       {/* Run Button */}
       <Button
@@ -256,7 +294,9 @@ const isValidSeed =
         disabled={
   isRunning ||
   selectedSpecies.length === 0 ||
-  !isValidSeed
+  !isValidSeed ||
+  invalidSpecies.length > 0 ||
+  hasDuplicateSpecies
 }
         className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-display"
       >

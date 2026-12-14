@@ -1,9 +1,11 @@
+import '@/styles/workspace.css';
+import { getAvailableSpecies, getAvailableLocations } from '@/lib/dataPipeline';
 import { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, MapPin, Plus, Minus, Play } from 'lucide-react';
 import { regions } from '@/lib/regionsData';
-import type { ExtinctSpecies, ExistingSpecies, Location } from '@/lib/regionsData';
+import type { ExtinctSpecies, ExistingSpecies } from '@/lib/regionsData';
 import { SpeciesCard } from '@/components/SpeciesCard';
 import { SpeciesModal } from '@/components/SpeciesModal';
 import { Button } from '@/components/ui/button';
@@ -59,43 +61,34 @@ const RegionExperience = () => {
 
   const isInSim = (name: string) => simulationList.some(s => s.name === name);
 
+  const unsupportedSpecies = simulationList.filter(
+    species => !getAvailableSpecies().includes(species.name),
+  );
+
+  const supportedLocation = Boolean(
+    activeLocation &&
+    getAvailableLocations().includes(activeLocation.name),
+  );
+
+  const canRun =
+    simulationList.length > 0 &&
+    unsupportedSpecies.length === 0 &&
+    supportedLocation;
+
   const handleRunSimulation = () => {
+    if (!canRun) return;
     const speciesParam = simulationList.map(s => `${s.name}:${s.population}`).join(',');
     navigate(`/simulator?location=${encodeURIComponent(activeLocation?.name ?? '')}&species=${encodeURIComponent(speciesParam)}`);
   };
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Ecosystem background */}
-      <div className={`absolute inset-0 bg-gradient-to-br ${region.gradient} opacity-20 pointer-events-none`} />
-
-      {/* Ambient particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {Array.from({ length: 12 }).map((_, i) => {
-          const particles = region.particleType === 'snow' || region.particleType === 'ice'
-            ? ['❄', '✦', '·', '◇']
-            : region.particleType === 'sand' ? ['·', '∘', '∙']
-            : region.particleType === 'water' ? ['~', '≈', '·']
-            : ['🍃', '🌿', '·'];
-          return (
-            <motion.span
-              key={i}
-              className="absolute text-foreground/10 select-none"
-              style={{ left: `${Math.random() * 100}%`, top: `${Math.random() * 100}%`, fontSize: `${10 + Math.random() * 14}px` }}
-              animate={{ y: [0, -30, 0], x: [0, Math.random() * 15 - 7, 0], opacity: [0.05, 0.25, 0.05] }}
-              transition={{ duration: 5 + Math.random() * 5, repeat: Infinity, delay: i * 0.4, ease: 'easeInOut' }}
-            >
-              {particles[i % particles.length]}
-            </motion.span>
-          );
-        })}
-      </div>
-
+    <div className="science-shell">
       {/* Header */}
-      <header className="relative z-10 border-b border-border/20 bg-card/20 backdrop-blur-md">
-        <div className="container mx-auto px-4 py-4 flex items-center gap-4">
+      <header className="science-header">
+        <div className="science-container py-4 flex items-center gap-4">
           <button
             onClick={() => navigate('/')}
+            aria-label="Return to ecosystem atlas"
             className="w-9 h-9 rounded-full bg-secondary/60 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -107,13 +100,35 @@ const RegionExperience = () => {
         </div>
       </header>
 
-      <main className="relative z-10 container mx-auto px-4 py-8">
+      <section className="atlas-hero">
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 -z-20 bg-gradient-to-br ${region.gradient} opacity-30`}
+        />
+        <div className="science-container">
+          <p className="science-kicker mb-5">
+            Ecosystem atlas / {region.subtitle}
+          </p>
+          <h1 className="science-title mb-6">
+            {region.name}
+          </h1>
+          <p className="max-w-xl text-muted-foreground leading-relaxed">
+            {region.description}
+          </p>
+          <p className="mt-6 text-xs text-primary">
+            {region.locations.length} study locations
+          </p>
+        </div>
+      </section>
+
+      <main className="science-container py-8">
         {/* Location tabs */}
         <div className="flex flex-wrap gap-2 mb-8">
           {region.locations.map(loc => (
             <button
               key={loc.id}
               onClick={() => setSelectedLocation(loc.id)}
+              aria-pressed={activeLocation?.id === loc.id}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-display transition-all ${
                 activeLocation?.id === loc.id
                   ? 'bg-primary/20 text-primary border border-primary/30'
@@ -139,7 +154,7 @@ const RegionExperience = () => {
               <section className="mb-10">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-2 h-2 rounded-full bg-primary" />
-                  <h2 className="text-lg font-display font-semibold text-foreground">Current Ecosystem</h2>
+                  <h2 className="atlas-section-heading text-foreground">Existing species</h2>
                   <span className="text-xs text-muted-foreground bg-secondary/60 px-2 py-0.5 rounded-full">
                     {activeLocation.existingSpecies.length} species
                   </span>
@@ -162,7 +177,7 @@ const RegionExperience = () => {
               <section className="mb-10">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-2 h-2 rounded-full" style={{ backgroundColor: region.accentColor }} />
-                  <h2 className="text-lg font-display font-semibold text-foreground">Extinct Species — Reintroduction Candidates</h2>
+                  <h2 className="atlas-section-heading text-foreground">Hypothetical reintroduction candidates</h2>
                   <span className="text-xs text-muted-foreground bg-secondary/60 px-2 py-0.5 rounded-full">
                     {activeLocation.extinctSpecies.length} species
                   </span>
@@ -192,12 +207,31 @@ const RegionExperience = () => {
                   </div>
                   <Button
                     onClick={handleRunSimulation}
-                    disabled={simulationList.length === 0}
+                    disabled={!canRun}
                     className="gap-2 font-display"
                   >
-                    <Play className="w-4 h-4" /> Run Simulation
+                    <Play className="w-4 h-4" /> Configure experiment
                   </Button>
                 </div>
+                <div className="science-note mb-4">
+                  Regional species and population values are
+                  educational scenario inputs, not verified
+                  population censuses.
+                  {!supportedLocation && (
+                    <p className="mt-2">
+                      This location is not currently supported
+                      by the scientific engine.
+                    </p>
+                  )}
+                  {unsupportedSpecies.length > 0 && (
+                    <p className="mt-2">
+                      Remove unsupported species before running:
+                      {' '}
+                      {unsupportedSpecies.map(s => s.name).join(', ')}.
+                    </p>
+                  )}
+                </div>
+
                 <div className="flex flex-wrap gap-2">
                   {simulationList.map(sp => (
                     <span
@@ -212,6 +246,7 @@ const RegionExperience = () => {
                       <span className="text-muted-foreground">({sp.population})</span>
                       <button
                         onClick={() => removeFromSim(sp.name)}
+                        aria-label={`Remove ${sp.name}`}
                         className="ml-1 hover:text-destructive transition-colors"
                       >
                         ×
@@ -222,8 +257,8 @@ const RegionExperience = () => {
               </section>
 
               {/* Data source */}
-              <p className="text-[10px] text-muted-foreground/30 font-display">
-                Data derived from IUCN Red List, GBIF, and ecological research databases
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Educational regional profiles. Consult the Data Pipeline for documented scientific evidence and provenance.
               </p>
             </motion.div>
           </AnimatePresence>
@@ -261,7 +296,7 @@ function ExistingSpeciesCard({
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
-      className="group rounded-xl border border-border/40 bg-card/60 backdrop-blur-md p-4 flex items-start gap-3"
+      className="atlas-species flex items-start gap-3"
     >
       <span className="text-3xl select-none">{species.image}</span>
       <div className="flex-1 min-w-0">
@@ -270,7 +305,7 @@ function ExistingSpeciesCard({
         <p className="text-[10px] text-muted-foreground mt-1 line-clamp-1">{species.notes}</p>
         <div className="flex items-center gap-2 mt-2">
           <span className="text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded font-display">
-            Pop: {species.population.toLocaleString()}
+            Scenario input: {species.population.toLocaleString()}
           </span>
           <span className="text-[10px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded capitalize font-display">
             {species.type}
@@ -284,6 +319,7 @@ function ExistingSpeciesCard({
             ? 'bg-destructive/15 text-destructive hover:bg-destructive/25'
             : 'bg-primary/10 text-primary hover:bg-primary/20'
         }`}
+        aria-label={inSim ? `Remove ${species.name}` : `Add ${species.name}`}
         title={inSim ? 'Remove from simulation' : 'Add to simulation'}
       >
         {inSim ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}

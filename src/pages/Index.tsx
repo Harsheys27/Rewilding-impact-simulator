@@ -1,4 +1,6 @@
-import { useState, useCallback } from 'react';
+import '@/styles/workspace.css';
+import { Link } from 'react-router-dom';
+import { useState, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import {
@@ -17,8 +19,8 @@ import { FoodWebGraph } from '@/components/FoodWebGraph';
 import { EcosystemHealthPanel } from '@/components/EcosystemHealthPanel';
 import { RecommendationsPanel } from '@/components/RecommendationsPanel';
 import { UncertaintyDisplay } from '@/components/UncertaintyDisplay';
-import { ValidationModule } from '@/components/ValidationModule';
-import { PipelineViewer } from '@/components/PipelineViewer';
+
+
 import { StatusBar } from '@/components/StatusBar';
 
 import type {
@@ -28,7 +30,25 @@ import type {
 
 import { useExperiment } from '@/hooks/useExperiment';
 import { serializeSimulation } from '@/lib/experimentApi';
-import { ExperimentHistory } from '@/components/ExperimentHistory';
+
+
+const ValidationModule = lazy(() =>
+  import('@/components/ValidationModule').then(module => ({
+    default: module.ValidationModule,
+  })),
+);
+
+const ExperimentHistory = lazy(() =>
+  import('@/components/ExperimentHistory').then(module => ({
+    default: module.ExperimentHistory,
+  })),
+);
+
+const PipelineViewer = lazy(() =>
+  import('@/components/PipelineViewer').then(module => ({
+    default: module.PipelineViewer,
+  })),
+);
 
 const Index = () => {
   const [result, setResult] =
@@ -90,18 +110,18 @@ const Index = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background scanline">
+    <div className="science-shell">
       {/* Header */}
-      <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+      <header className="science-header">
+        <div className="science-container py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded bg-primary/20 flex items-center justify-center">
+            <Link to="/" aria-label="Return to homepage" className="w-10 h-10 flex items-center justify-center">
               <img
                 src="/logo.png"
                 alt="Rewilding Impact Simulator logo"
                 className="w-10 h-10 object-contain"
               />
-            </div>
+            </Link>
 
             <div>
               <h1 className="text-lg font-bold text-foreground tracking-tight">
@@ -109,35 +129,65 @@ const Index = () => {
               </h1>
 
               <p className="text-xs text-muted-foreground">
-                Agent-Based Ecosystem Modeling Platform
+                Experimental computational ecology
               </p>
             </div>
           </div>
 
-          {/* Navigation */}
-          <div className="flex items-center gap-2">
-            {tabs.map(tab => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                aria-pressed={activeTab === tab.id}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded text-sm font-medium transition-colors font-display ${
-                  activeTab === tab.id
-                    ? 'bg-primary/20 text-primary'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                <tab.icon className="w-4 h-4" />
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          <Link
+            to="/#ecosystems"
+            className="text-xs text-muted-foreground hover:text-primary"
+          >
+            Ecosystem atlas
+          </Link>
         </div>
+
+        <nav
+          aria-label="Scientific workspace"
+          className="science-container science-tabs"
+        >
+          {tabs.map(tab => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              aria-pressed={activeTab === tab.id}
+              className="science-tab"
+            >
+              <tab.icon className="w-4 h-4" />
+              {tab.label}
+            </button>
+          ))}
+        </nav>
       </header>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-6">
+      <section className="science-intro">
+        <div className="science-container">
+          <p className="science-kicker mb-4">
+            Computational ecology / Research environment
+          </p>
+
+          <h2 className="science-title mb-4">
+            {activeTab === 'simulation' && 'Ecosystem modelling.'}
+            {activeTab === 'validation' && 'Scientific research.'}
+            {activeTab === 'history' && 'Experiment archive.'}
+            {activeTab === 'pipeline' && 'Evidence and provenance.'}
+          </h2>
+
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            {activeTab === 'simulation' &&
+              'Configure ecological scenarios, execute reproducible experiments and investigate simulated population dynamics.'}
+            {activeTab === 'validation' &&
+              'Evaluate historical reconstructions, calibration performance and parameter sensitivity.'}
+            {activeTab === 'history' &&
+              'Retrieve persistent scientific experiments, configurations, results and provenance.'}
+            {activeTab === 'pipeline' &&
+              'Explore documented observations, derived evidence and provisional model assumptions.'}
+          </p>
+        </div>
+      </section>
+
+      <main className="science-container py-6">
         <AnimatePresence mode="wait">
           {/* Simulation Tab */}
           {activeTab === 'simulation' && (
@@ -148,9 +198,9 @@ const Index = () => {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
             >
-              <div className="grid grid-cols-12 gap-4">
+              <div className="science-workspace">
                 {/* Left: Simulation Controls */}
-                <div className="col-span-12 lg:col-span-3">
+                <div className="science-controls">
                   <SimulationControls
                     onRun={handleRunSimulation}
                     isRunning={isRunning}
@@ -159,7 +209,7 @@ const Index = () => {
 
                 {/* Right: Simulation Results */}
                 <div
-                  className="col-span-12 lg:col-span-9 space-y-4"
+                  className="science-results space-y-5"
                   aria-busy={isRunning}
                 >
                   {/* Simulation Error */}
@@ -258,6 +308,12 @@ const Index = () => {
                   {/* Successful Simulation Results */}
                   {result && !isRunning && !simulationError && (
                     <>
+                      <div className="science-note">
+                        Results are conditional on model assumptions
+                        and the selected configuration. They are not
+                        independently validated ecological forecasts.
+                      </div>
+
                       <StatusBar
                         result={result}
                         config={config}
@@ -280,7 +336,7 @@ const Index = () => {
                           <div className="panel">
                             <h3 className="data-label mb-2 flex items-center gap-2">
                               <BarChart3 className="w-4 h-4" />
-                              Survival Probabilities
+                              Simulated endpoint persistence
                             </h3>
 
                             <div className="space-y-2">
@@ -347,13 +403,25 @@ const Index = () => {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
             >
-              <ValidationModule />
+              <Suspense fallback={
+                <div role="status" className="panel">
+                  Loading scientific module...
+                </div>
+              }>
+                <ValidationModule />
+              </Suspense>
             </motion.div>
           )}
 
           {activeTab === 'history' && (
             <motion.div key="history">
-              <ExperimentHistory />
+              <Suspense fallback={
+                <div role="status" className="panel">
+                  Loading scientific module...
+                </div>
+              }>
+                <ExperimentHistory />
+              </Suspense>
             </motion.div>
           )}
 
@@ -366,7 +434,13 @@ const Index = () => {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
             >
-              <PipelineViewer />
+              <Suspense fallback={
+                <div role="status" className="panel">
+                  Loading scientific module...
+                </div>
+              }>
+                <PipelineViewer />
+              </Suspense>
             </motion.div>
           )}
         </AnimatePresence>
