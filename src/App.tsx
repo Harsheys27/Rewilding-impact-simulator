@@ -5,6 +5,8 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
+import "@/styles/cinematic.css";
+
 const Landing = lazy(() => import("./pages/Landing"));
 const RegionExperience = lazy(() => import("./pages/RegionExperience"));
 const Index = lazy(() => import("./pages/Index"));
@@ -14,18 +16,30 @@ const queryClient = new QueryClient();
 
 const PageLoader = () => (
   <div
-    className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background"
+    className="cinematic-loader"
     role="status"
     aria-live="polite"
   >
-    <div
-      className="h-10 w-10 rounded-full border-2 border-primary/20 border-t-primary motion-safe:animate-spin"
-      aria-hidden="true"
-    />
+    <div className="loader-orbit" aria-hidden="true">
+      <div className="loader-ring" />
+      <div className="loader-ring" />
+      <div className="loader-ring" />
+      <div className="loader-core" />
+    </div>
 
-    <p className="text-sm tracking-widest text-muted-foreground">
-      LOADING ECOSYSTEM
-    </p>
+    <div className="text-center space-y-3">
+      <p className="font-data text-xs tracking-[0.24em] text-primary">
+        REWILDING
+      </p>
+
+      <p className="font-editorial text-2xl">
+        Preparing your environment.
+      </p>
+
+      <p className="text-xs text-muted-foreground">
+        Loading application module
+      </p>
+    </div>
   </div>
 );
 
@@ -38,12 +52,30 @@ const App = () => (
       <BrowserRouter>
         <Suspense fallback={<PageLoader />}>
           <Routes>
-            <Route path="/" element={<Landing />} />
+            <Route
+              path="/"
+              element={
+                <div className="route-enter">
+                  <Landing />
+                </div>
+              }
+            />
             <Route
               path="/region/:regionId"
-              element={<RegionExperience />}
+              element={
+                <div className="route-enter">
+                  <RegionExperience />
+                </div>
+              }
             />
-            <Route path="/simulator" element={<Index />} />
+            <Route
+              path="/simulator"
+              element={
+                <div className="route-enter">
+                  <Index />
+                </div>
+              }
+            />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

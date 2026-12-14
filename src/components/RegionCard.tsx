@@ -16,22 +16,26 @@ export const RegionCard = ({
   return (
     <Link
       to={`/region/${region.id}`}
-      className="group relative isolate flex min-h-[320px] flex-col overflow-hidden border border-border bg-card transition-colors hover:border-primary/60"
+      className="cinematic-atlas-card group relative isolate flex min-h-[320px] flex-col overflow-hidden border border-border bg-card"
     >
       <div
         aria-hidden="true"
-        className={`absolute inset-0 -z-10 bg-gradient-to-br ${region.gradient} opacity-20`}
+        className={`absolute inset-0 -z-10 bg-gradient-to-br ${region.gradient} opacity-30`}
       />
 
-      <div className="flex items-center justify-between border-b border-border/60 p-5">
+      <div className="atlas-atmosphere" aria-hidden="true" />
+      <div className="atlas-contours" aria-hidden="true" />
+      <div className="atlas-light" aria-hidden="true" />
+
+      <div className="relative z-10 flex items-center justify-between border-b border-border/60 p-5">
         <span className="font-data text-xs text-muted-foreground">
           ATLAS / {String(index + 1).padStart(2, '0')}
         </span>
 
-        <ArrowUpRight className="h-5 w-5 text-primary transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+        <ArrowUpRight className="atlas-arrow h-5 w-5 text-primary" />
       </div>
 
-      <div className="flex flex-1 flex-col justify-end p-6">
+      <div className="relative z-10 flex flex-1 flex-col justify-end p-6">
         <p className="mb-3 text-[10px] uppercase tracking-[0.2em] text-primary">
           {region.subtitle}
         </p>
@@ -50,13 +54,8 @@ export const RegionCard = ({
             {region.locations.length} locations
           </span>
 
-          <span>
-            {counts.existing} existing
-          </span>
-
-          <span>
-            {counts.extinct} extinct
-          </span>
+          <span>{counts.existing} existing</span>
+          <span>{counts.extinct} extinct</span>
         </div>
       </div>
     </Link>

@@ -1,3 +1,4 @@
+import { Reveal } from '@/components/motion/Reveal';
 import { Link } from 'react-router-dom';
 
 import {
@@ -263,11 +264,16 @@ const Landing = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {regions.map((region, index) => (
-              <RegionCard
+              <Reveal
                 key={region.id}
-                region={region}
-                index={index}
-              />
+                delay={(index % 3) * 80}
+                className="grid"
+              >
+                <RegionCard
+                  region={region}
+                  index={index}
+                />
+              </Reveal>
             ))}
           </div>
 
@@ -293,11 +299,13 @@ const Landing = () => {
             </p>
 
             <div className="grid md:grid-cols-2 gap-3">
-              {features.map(feature => (
-                <article
+              {features.map((feature, index) => (
+                <Reveal
                   key={feature.number}
-                  className="landing-feature"
+                  delay={(index % 2) * 100}
+                  className="grid"
                 >
+                <article className="landing-feature">
                   <div className="flex items-center justify-between mb-10">
                     <feature.icon
                       className="w-7 h-7 text-primary"
@@ -317,6 +325,7 @@ const Landing = () => {
                     {feature.description}
                   </p>
                 </article>
+                </Reveal>
               ))}
             </div>
 
