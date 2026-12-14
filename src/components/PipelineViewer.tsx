@@ -1,3 +1,4 @@
+import '@/styles/research.css';
 import { Database, ShieldCheck } from 'lucide-react';
 
 import {
@@ -59,11 +60,11 @@ export function PipelineViewer() {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="evidence-shell max-w-7xl mx-auto space-y-6">
       <div className="panel">
         <div className="flex items-center gap-2 mb-2">
           <Database className="w-5 h-5 text-primary" />
-          <h2 className="text-lg font-display text-foreground">
+          <h2 className="text-2xl font-editorial text-foreground">
             Ecological Data Pipeline
           </h2>
         </div>
@@ -71,16 +72,18 @@ export function PipelineViewer() {
         <p className="text-sm text-muted-foreground">
           Versioned historical datasets are available for evidence
           inspection. Simulation parameters remain provisional.
-          Live API synchronization and empirical calibration are
-          not implemented.
+          An exploratory Yellowstone calibration protocol is
+          available in Research. Live API synchronization and
+          independently validated parameter estimates remain
+          outstanding.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {sources.map(source => (
-          <div key={source.name} className="panel">
+          <div key={source.name} className="scientific-metric">
             <p className="data-label">{source.name}</p>
-            <p className="text-2xl font-display text-primary mt-3">
+            <p className="scientific-metric-value text-primary">
               {source.value}
             </p>
             <p className="text-xs text-foreground">
@@ -97,7 +100,7 @@ export function PipelineViewer() {
         <h3 className="data-label mb-3">Species Evidence Registry</h3>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="scientific-table w-full min-w-[600px] text-sm">
             <thead>
               <tr className="border-b border-border text-muted-foreground">
                 <th className="text-left py-2">Species</th>
@@ -149,7 +152,7 @@ export function PipelineViewer() {
             ['Assumed', coverage.assumed],
             ['Sourced', coverage.sourced],
           ].map(([label, value]) => (
-            <div key={label} className="bg-secondary rounded-md p-3">
+            <div key={label} className="scientific-metric">
               <p className="text-xs text-muted-foreground">{label}</p>
               <p className="text-xl font-display text-foreground mt-1">
                 {value}
@@ -160,8 +163,10 @@ export function PipelineViewer() {
 
         <p className="text-xs text-muted-foreground mt-4">
           Numerical parameter provenance is inventoried.
-          Demographic calibration and uncertainty estimation
-          remain pending.
+          Exploratory demographic calibration has been performed
+          for Yellowstone wolves. The simulator defaults remain
+          provisional, and empirical parameter uncertainty is
+          not established.
         </p>
       </div>
 
@@ -175,7 +180,7 @@ export function PipelineViewer() {
           <p>Historical datasets do not establish predictive accuracy.</p>
           <p>Occurrence records cannot determine carrying capacity.</p>
           <p>Missing observations are not fabricated or interpolated.</p>
-          <p>Historical climate forcing is not yet used by the engine.</p>
+          <p>Historical climate forcing is used in the Yellowstone research protocol. General simulations use configurable climate scenarios.</p>
           <p>
             Climate snapshot:
             {' '}

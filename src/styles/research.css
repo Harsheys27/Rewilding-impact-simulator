@@ -1,0 +1,135 @@
+.research-shell,
+.archive-shell,
+.evidence-shell {
+  min-width: 0;
+  width: 100%;
+}
+
+.research-shell h3.data-label,
+.evidence-shell h3.data-label {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  letter-spacing: -0.025em;
+  text-transform: none;
+  color: hsl(var(--foreground));
+  font-weight: 400;
+}
+
+.scientific-metric {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+}
+
+.scientific-metric-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  margin-top: 0.75rem;
+}
+
+.scientific-caption {
+  font-size: 12px;
+  line-height: 1.65;
+  color: hsl(var(--muted-foreground));
+}
+
+.scientific-table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.scientific-table thead {
+  background: hsl(var(--secondary));
+}
+
+.scientific-table tbody tr:hover {
+  background: hsl(var(--secondary) / 0.45);
+}
+
+.scientific-table th,
+.scientific-table td {
+  padding: 0.85rem;
+}
+
+.archive-filter {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.65rem 0.85rem;
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 4px;
+  font-size: 13px;
+  color: hsl(var(--foreground));
+}
+
+.archive-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid hsl(var(--border));
+  font-size: 11px;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.archive-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.archive-status[data-status="completed"] {
+  color: hsl(var(--primary));
+}
+
+.archive-status[data-status="running"],
+.archive-status[data-status="queued"] {
+  color: hsl(var(--accent));
+}
+
+.archive-status[data-status="failed"] {
+  color: #fca5a5;
+}
+
+.archive-status[data-status="draft"],
+.archive-status[data-status="cancelled"] {
+  color: hsl(var(--muted-foreground));
+}
+
+.archive-json {
+  max-height: 400px;
+  overflow: auto;
+  padding: 1rem;
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  font-size: 12px;
+  line-height: 1.7;
+  font-family: 'JetBrains Mono', monospace;
+  tab-size: 2;
+}
+
+.research-shell .recharts-cartesian-axis-tick-value {
+  fill: hsl(var(--muted-foreground));
+  font-size: 11px;
+}
+
+.research-shell .recharts-legend-item-text {
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .scientific-metric {
+    padding: 1rem;
+  }
+
+  .scientific-table th,
+  .scientific-table td {
+    padding: 0.65rem;
+  }
+}

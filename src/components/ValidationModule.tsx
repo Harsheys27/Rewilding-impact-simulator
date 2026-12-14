@@ -1,3 +1,5 @@
+import '@/styles/research.css';
+import { summarizeCalibration } from '@/lib/researchPresentation';
 import { useExperiment } from '@/hooks/useExperiment';
 import { useState } from 'react';
 
@@ -33,19 +35,19 @@ import { HINDCAST_CONFIG } from '@/lib/historicalHindcast';
 import { getYellowstoneWolfHistory } from '@/data/ecology/yellowstone';
 
 const COLORS = {
-  original: '#2dd4bf',
-  calibrated: '#f59e0b',
-  observed: '#e2e8f0',
-  baseline: '#94a3b8',
-  grid: '#334155',
+  original: '#a4c3a2',
+  calibrated: '#c6a36b',
+  observed: '#f0efe7',
+  baseline: '#89958c',
+  grid: '#29392e',
 };
 
 const TOOLTIP_STYLE = {
-  backgroundColor: '#111827',
+  backgroundColor: '#111b15',
   border: '1px solid #334155',
-  borderRadius: 8,
+  borderRadius: 4,
   fontSize: 12,
-  color: '#e2e8f0',
+  color: '#f0efe7',
 };
 
 const formatNumber = (value: number) =>
@@ -153,7 +155,7 @@ function CalibrationHeatmap({
                       }
                       style={{
                         backgroundColor:
-                          `hsl(${160 - ratio * 150}, 55%, 25%)`,
+                          `hsl(${145 - ratio * 110}, 35%, ${23 + ratio * 5}%)`,
                         color: '#ffffff',
                       }}
                     >
@@ -214,7 +216,7 @@ function ResearchMetrics({
       </h3>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[780px] text-sm">
+        <table className="scientific-table w-full min-w-[780px] text-sm">
           <thead className="text-muted-foreground text-left">
             <tr>
               {[
@@ -327,6 +329,18 @@ export function ValidationModule() {
 
   const calibration = result?.calibration;
 
+  const summary = calibration
+    ? summarizeCalibration(calibration)
+    : null;
+
+  const describeChange = (value: number | null) =>
+    value === null
+      ? 'Not available'
+      : `${Math.abs(value).toFixed(1)}% ${
+          value > 0 ? 'higher error' :
+          value < 0 ? 'lower error' : 'change'
+        }`;
+
   const observations = getYellowstoneWolfHistory();
 
   const comparisonData = calibration
@@ -379,13 +393,13 @@ export function ValidationModule() {
 
   return (
     <div
-      className="max-w-6xl mx-auto space-y-5"
+      className="research-shell max-w-7xl mx-auto space-y-5"
       aria-busy={isRunning}
     >
       <section className="panel space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-display flex items-center gap-2">
+            <h2 className="text-2xl font-editorial flex items-center gap-2">
               <FlaskConical className="w-5 h-5 text-primary" />
               Scientific Research Laboratory
             </h2>
@@ -493,12 +507,12 @@ export function ValidationModule() {
               value: calibration.holdoutYears.length,
             },
           ].map(item => (
-            <div key={item.label} className="panel">
+            <div key={item.label} className="scientific-metric">
               <p className="text-xs text-muted-foreground">
                 {item.label}
               </p>
 
-              <p className="text-2xl font-display mt-2">
+              <p className="scientific-metric-value">
                 {item.value}
               </p>
             </div>
@@ -632,6 +646,53 @@ export function ValidationModule() {
 
       {result && calibration && (
         <>
+          {summary && (
+            <section className="panel space-y-5">
+              <p className="science-kicker">
+                Analysis / Calibration diagnostics
+              </p>
+
+              <h3 className="data-label">
+                What did the experiment reveal?
+              </h3>
+
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div className="scientific-metric">
+                  <p className="scientific-caption">
+                    Training MAE change
+                  </p>
+                  <p className="scientific-metric-value">
+                    {describeChange(summary.trainingChange)}
+                  </p>
+                </div>
+
+                <div className="scientific-metric">
+                  <p className="scientific-caption">
+                    Holdout MAE change
+                  </p>
+                  <p className="scientific-metric-value">
+                    {describeChange(summary.holdoutChange)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="science-note">
+                {summary.birthBoundary || summary.mortalityBoundary
+                  ? 'The selected calibration reaches a parameter search boundary. The optimum may depend on the chosen search range.'
+                  : 'The selected calibration lies within the tested parameter grid.'}
+              </div>
+
+              <p className="scientific-caption">
+                {summary.nearOptimalCount} of
+                {' '}{summary.candidateCount} candidates lie
+                within 5% of the minimum training MAE.
+                This exploratory threshold is not a statistical
+                confidence region and does not establish
+                parameter identifiability.
+              </p>
+            </section>
+          )}
+
           <ResearchMetrics result={result} />
 
           <section className="panel space-y-3">
@@ -779,7 +840,7 @@ export function ValidationModule() {
 
         <ul className="space-y-2 text-sm text-muted-foreground list-disc pl-5">
           {[
-            'Only eight historical population observations are currently available in the ingested dataset.',
+            `Only ${observations.length} historical population observations are currently available in the ingested dataset.`,
             'The initialization observation is excluded from scoring.',
             'Demographic parameters remain provisional.',
             'Explicit prey dynamics are absent from this experiment.',
@@ -788,7 +849,7 @@ export function ValidationModule() {
             'Observation uncertainty is not modeled.',
             ...(result?.calibration.limitations ?? []),
             ...(result?.sensitivity.limitations ?? []),
-          ].map(limitation => (
+          ].filter((item, index, all) => all.indexOf(item) === index).map(limitation => (
             <li key={limitation}>{limitation}</li>
           ))}
         </ul>

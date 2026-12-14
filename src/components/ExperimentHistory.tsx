@@ -1,3 +1,4 @@
+import '@/styles/research.css';
 import { useState, useEffect } from 'react';
 
 import {
@@ -29,6 +30,10 @@ export function ExperimentHistory() {
 
   const [selected, setSelected] =
     useState<Experiment | null>(null);
+
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [kindFilter, setKindFilter] = useState('all');
 
   const [offset, setOffset] = useState(0);
   const [revision, setRevision] = useState(0);
@@ -109,6 +114,18 @@ export function ExperimentHistory() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const visibleItems = items.filter(item =>
+    (
+      !normalizedQuery ||
+      item.name.toLowerCase().includes(normalizedQuery) ||
+      item.id.toLowerCase().includes(normalizedQuery)
+    ) &&
+    (statusFilter === 'all' || item.status === statusFilter) &&
+    (kindFilter === 'all' || item.kind === kindFilter)
+  );
+
   const simulation =
     selected?.kind === 'simulation' &&
     selected.status === 'completed'
@@ -122,11 +139,11 @@ export function ExperimentHistory() {
       : null;
 
   return (
-    <div className="space-y-4">
+    <div className="archive-shell space-y-5">
       <section className="panel space-y-4">
         <div className="flex flex-wrap justify-between gap-3">
           <div>
-            <h2 className="text-xl font-display flex items-center gap-2">
+            <h2 className="text-2xl font-editorial flex items-center gap-2">
               <Database className="w-5 h-5 text-primary" />
               Saved Experiments
             </h2>
@@ -146,7 +163,78 @@ export function ExperimentHistory() {
           </Button>
         </div>
 
-        {error && <p role="alert">{error}</p>}
+        <div className="grid md:grid-cols-3 gap-3">
+          <label className="space-y-2">
+            <span className="scientific-caption">
+              Search loaded records
+            </span>
+            <input
+              type="search"
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+              placeholder="Experiment name or ID"
+              className="archive-filter"
+            />
+          </label>
+
+          <label className="space-y-2">
+            <span className="scientific-caption">Status</span>
+            <select
+              value={statusFilter}
+              onChange={event => setStatusFilter(event.target.value)}
+              className="archive-filter"
+            >
+              <option value="all">All statuses</option>
+              {[
+                'draft',
+                'queued',
+                'running',
+                'completed',
+                'failed',
+                'cancelled',
+              ].map(status => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="space-y-2">
+            <span className="scientific-caption">Experiment type</span>
+            <select
+              value={kindFilter}
+              onChange={event => setKindFilter(event.target.value)}
+              className="archive-filter"
+            >
+              <option value="all">All experiments</option>
+              <option value="simulation">Simulation</option>
+              <option value="research">Research</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p role="status" className="scientific-caption">
+            Showing {visibleItems.length} of {items.length}
+            {' '}records on this page. Filters apply only
+            to the currently loaded page.
+          </p>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setQuery('');
+              setStatusFilter('all');
+              setKindFilter('all');
+            }}
+          >
+            Clear filters
+          </Button>
+        </div>
+
+        {error && <p role="alert" className="science-note">{error}</p>}
 
         {loading && (
           <p role="status">Loading experiments...</p>
@@ -158,8 +246,14 @@ export function ExperimentHistory() {
           </p>
         )}
 
+        {!loading && items.length > 0 && visibleItems.length === 0 && (
+          <p className="scientific-caption">
+            No records match these filters on the current page.
+          </p>
+        )}
+
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="scientific-table w-full min-w-[650px] text-sm">
             <thead className="text-left text-muted-foreground">
               <tr>
                 {['Name', 'Type', 'Status', 'Created', 'Action']
@@ -172,11 +266,18 @@ export function ExperimentHistory() {
             </thead>
 
             <tbody>
-              {items.map(item => (
+              {visibleItems.map(item => (
                 <tr key={item.id} className="border-t border-border">
                   <td className="p-3">{item.name}</td>
                   <td className="p-3 capitalize">{item.kind}</td>
-                  <td className="p-3 capitalize">{item.status}</td>
+                  <td className="p-3">
+                    <span
+                      className="archive-status"
+                      data-status={item.status}
+                    >
+                      {item.status}
+                    </span>
+                  </td>
                   <td className="p-3 whitespace-nowrap">
                     {new Date(item.createdAt).toLocaleString()}
                   </td>
@@ -185,6 +286,7 @@ export function ExperimentHistory() {
                       size="sm"
                       variant="outline"
                       disabled={opening}
+                      aria-label={`Open ${item.name}`}
                       onClick={() => void open(item.id)}
                     >
                       Open
@@ -227,12 +329,15 @@ export function ExperimentHistory() {
         <section className="panel space-y-4">
           <div className="flex flex-wrap justify-between gap-3">
             <div>
-              <h3 className="font-display text-lg">
+              <h3 className="font-editorial text-2xl">
                 {selected.name}
               </h3>
-              <p className="text-sm capitalize">
-                Status: {selected.status}
-              </p>
+              <span
+                className="archive-status mt-3"
+                data-status={selected.status}
+              >
+                {selected.status}
+              </span>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -253,6 +358,14 @@ export function ExperimentHistory() {
                 </Button>
               )}
 
+              <Button
+                variant="ghost"
+                disabled={opening}
+                onClick={() => setSelected(null)}
+              >
+                Close record
+              </Button>
+
               <Button variant="outline" onClick={download}>
                 <Download className="w-4 h-4 mr-2" />
                 Export record
@@ -267,6 +380,21 @@ export function ExperimentHistory() {
           <p className="text-xs text-muted-foreground">
             Engine: {selected.engineVersion}
           </p>
+
+          <dl className="grid sm:grid-cols-3 gap-3">
+            {[
+              ['Created', selected.createdAt],
+              ['Started', selected.startedAt],
+              ['Completed', selected.completedAt],
+            ].map(([label, value]) => (
+              <div key={label} className="scientific-metric">
+                <dt className="scientific-caption">{label}</dt>
+                <dd className="mt-2 text-sm font-data">
+                  {value ? new Date(value).toLocaleString() : 'Not recorded'}
+                </dd>
+              </div>
+            ))}
+          </dl>
 
           {selected.errorMessage && (
             <p role="alert">{selected.errorMessage}</p>
@@ -299,10 +427,10 @@ export function ExperimentHistory() {
 
           <details>
             <summary className="cursor-pointer">
-              Configuration and provenance
+              Inspect configuration and provenance
             </summary>
 
-            <pre className="mt-3 overflow-auto max-h-96 text-xs">
+            <pre className="archive-json mt-3">
               {JSON.stringify({
                 configuration: selected.configuration,
                 provenance: selected.provenance,
