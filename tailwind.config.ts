@@ -17,6 +17,8 @@ export default {
       fontFamily: {
         display: ['JetBrains Mono', 'monospace'],
         body: ['Inter', 'sans-serif'],
+        editorial: ['Georgia', 'Times New Roman', 'serif'],
+        data: ['JetBrains Mono', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",
