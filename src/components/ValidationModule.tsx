@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useExperiment } from '@/hooks/useExperiment';
+import { useState } from 'react';
 
 import {
   Area,
@@ -26,8 +27,7 @@ import {
 
 import type {
   ResearchResult,
-  ResearchMessage,
-} from '@/lib/researchExperiment';
+  } from '@/lib/researchExperiment';
 
 import { HINDCAST_CONFIG } from '@/lib/historicalHindcast';
 import { getYellowstoneWolfHistory } from '@/data/ecology/yellowstone';
@@ -283,83 +283,28 @@ function ResearchMetrics({
 }
 
 export function ValidationModule() {
-  const [result, setResult] =
-    useState<ResearchResult | null>(null);
+  const execution = useExperiment<ResearchResult>();
 
-  const [isRunning, setIsRunning] = useState(false);
+  const { isRunning, error } = execution;
 
-  const [error, setError] =
-    useState<string | null>(null);
+  const result =
+    execution.experiment?.status === 'completed'
+      ? execution.experiment.result
+      : null;
 
   const [intervalModel, setIntervalModel] =
     useState<'original' | 'calibrated'>('original');
 
-  const workerRef = useRef<Worker | null>(null);
-
-  useEffect(() => {
-    return () => {
-      workerRef.current?.terminate();
-    };
-  }, []);
-
-  function stopExperiment() {
-    workerRef.current?.terminate();
-    workerRef.current = null;
-    setIsRunning(false);
+  function handleRun() {
+    void execution.run(
+      'Yellowstone calibration and sensitivity',
+      'research',
+      { protocol: 'yellowstone-calibration-v1' },
+    );
   }
 
-  function handleRun() {
-    if (workerRef.current) return;
-
-    setError(null);
-    setResult(null);
-    setIsRunning(true);
-
-    try {
-      const worker = new Worker(
-        new URL(
-          '../workers/research.worker.ts',
-          import.meta.url,
-        ),
-        { type: 'module' },
-      );
-
-      workerRef.current = worker;
-
-      worker.onmessage = (
-        event: MessageEvent<ResearchMessage>,
-      ) => {
-        if (workerRef.current !== worker) return;
-
-        if (event.data.type === 'success') {
-          setResult(event.data.result);
-        } else {
-          setError(event.data.message);
-        }
-
-        stopExperiment();
-      };
-
-      worker.onerror = event => {
-        if (workerRef.current !== worker) return;
-
-        setError(
-          event.message || 'Research worker failed.',
-        );
-
-        stopExperiment();
-      };
-
-      worker.postMessage({ type: 'run' });
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to start research worker.',
-      );
-
-      stopExperiment();
-    }
+  function stopExperiment() {
+    void execution.cancel();
   }
 
   function exportResults() {
@@ -504,9 +449,14 @@ export function ValidationModule() {
       {isRunning && (
         <div role="status" className="panel">
           <p className="text-primary">
-            Computing historical calibration and sensitivity
-            experiments in a background worker...
+            Server execution: {execution.experiment?.status ?? 'submitting'}
           </p>
+        </div>
+      )}
+
+      {execution.experiment?.status === 'cancelled' && (
+        <div role="status" className="panel">
+          Research experiment cancelled.
         </div>
       )}
 

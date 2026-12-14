@@ -48,6 +48,7 @@ export class JobManager {
   } | null = null;
 
   private processing = false;
+  private wakeRequested = false;
   private stopped = false;
 
   private submissionLock: Promise<void> =
@@ -141,6 +142,10 @@ export class JobManager {
   }
 
   private kick() {
+    this.wakeRequested = true;
+
+    if (this.processing || this.stopped) return;
+
     void this.drain().catch(error => {
       console.error('Job manager error:', error);
     });
@@ -153,6 +158,8 @@ export class JobManager {
 
     try {
       while (!this.stopped) {
+        this.wakeRequested = false;
+
         const [next] = await db.select()
           .from(experiments)
           .where(eq(experiments.status, 'queued'))
@@ -183,6 +190,10 @@ export class JobManager {
       }
     } finally {
       this.processing = false;
+
+      if (this.wakeRequested && !this.stopped) {
+        this.kick();
+      }
     }
   }
 

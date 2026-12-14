@@ -123,3 +123,34 @@ rate limiting and frontend integration remain pending.
 
 Scientific results are experimental and are not
 independently validated forecasts.
+
+## Frontend integration
+
+The React simulator and research laboratory submit
+experiments to Fastify through the Vite same-origin proxy.
+
+The frontend polls persisted execution status and renders
+results returned by the scientific backend.
+
+Saved experiment history supports pagination, retrieval,
+status refresh, cancellation and full JSON export.
+
+Leaving a page stops polling but does not automatically
+cancel the server-side experiment.
+
+## Local security controls
+
+- Localhost-only development services
+- Fastify security headers
+- Request rate limiting
+- Request body size limits
+- Restricted browser write origins
+
+These controls do not replace authentication or
+per-user authorization.
+
+The experiment API remains a trusted single-user
+local development service.
+
+Do not expose it publicly before implementing
+authentication, ownership and deployment safeguards.

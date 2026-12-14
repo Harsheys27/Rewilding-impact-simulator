@@ -26,79 +26,44 @@ import type {
   SimulationConfig,
 } from '@/lib/types';
 
-import { runSimulation } from '@/lib/simulationEngine';
-
-import {
-  SimulationValidationError,
-  type ValidationIssue,
-} from '@/lib/simulationValidator';
+import { useExperiment } from '@/hooks/useExperiment';
+import { serializeSimulation } from '@/lib/experimentApi';
+import { ExperimentHistory } from '@/components/ExperimentHistory';
 
 const Index = () => {
   const [result, setResult] =
     useState<SimulationResult | null>(null);
 
-  const [isRunning, setIsRunning] = useState(false);
+  const execution = useExperiment<SimulationResult>();
+  const { isRunning, run } = execution;
 
   const [activeTab, setActiveTab] = useState<
-    'simulation' | 'validation' | 'pipeline'
+    'simulation' | 'validation' | 'pipeline' | 'history'
   >('simulation');
 
   const [config, setConfig] =
     useState<SimulationConfig | null>(null);
 
-  const [simulationError, setSimulationError] =
-    useState<string | null>(null);
+  const simulationError = execution.error;
 
-  const [validationIssues, setValidationIssues] =
-    useState<ValidationIssue[]>([]);
-
-  const dismissSimulationError = useCallback(() => {
-    setSimulationError(null);
-    setValidationIssues([]);
-  }, []);
+  const dismissSimulationError = execution.clearError;
 
   const handleRunSimulation = useCallback(
-    (simConfig: SimulationConfig) => {
-      setIsRunning(true);
-      setSimulationError(null);
-      setValidationIssues([]);
+    async (simConfig: SimulationConfig) => {
       setResult(null);
       setConfig(simConfig);
 
-      setTimeout(() => {
-        try {
-          const res = runSimulation(
-            simConfig.species,
-            simConfig.climate,
-            simConfig.years,
-            simConfig.monteCarloRuns,
-            simConfig.seed
-          );
+      const completed = await run(
+        `${simConfig.location} simulation`,
+        'simulation',
+        serializeSimulation(simConfig),
+      );
 
-          setResult(res);
-        } catch (error) {
-          if (error instanceof SimulationValidationError) {
-            setSimulationError(
-              'Please correct the simulation inputs and try again.'
-            );
-
-            setValidationIssues(error.issues);
-          } else {
-            console.error(
-              'Simulation execution failed:',
-              error
-            );
-
-            setSimulationError(
-              'An unexpected simulation error occurred. Please try again.'
-            );
-          }
-        } finally {
-          setIsRunning(false);
-        }
-      }, 500);
+      if (completed?.status === 'completed') {
+        setResult(completed.result);
+      }
     },
-    []
+    [run],
   );
 
   const tabs = [
@@ -111,6 +76,11 @@ const Index = () => {
       id: 'validation' as const,
       label: 'Research',
       icon: Shield,
+    },
+    {
+      id: 'history' as const,
+      label: 'Experiments',
+      icon: BarChart3,
     },
     {
       id: 'pipeline' as const,
@@ -223,26 +193,6 @@ const Index = () => {
                         </button>
                       </div>
 
-                      {/* Structured Validation Issues */}
-                      {validationIssues.length > 0 && (
-                        <ul className="mt-4 space-y-2">
-                          {validationIssues.map((issue, index) => (
-                            <li
-                              key={`${issue.field}-${index}`}
-                              className="rounded-md bg-background/40 p-3 text-sm break-words"
-                            >
-                              <span className="font-medium text-red-400">
-                                {issue.field}:
-                              </span>{' '}
-
-                              <span className="text-foreground">
-                                {issue.message}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
                       <button
                         type="button"
                         onClick={dismissSimulationError}
@@ -282,13 +232,26 @@ const Index = () => {
                       <div className="w-16 h-16 rounded-full border-2 border-primary border-t-transparent motion-safe:animate-spin mb-4" />
 
                       <p className="text-primary font-display">
-                        Running Monte Carlo simulations...
+                        Server execution: {execution.experiment?.status ?? 'submitting'}
                       </p>
 
                       <p className="text-sm text-muted-foreground mt-1">
                         {config?.monteCarloRuns ?? 50} iterations
                         × {config?.years ?? 30} years
                       </p>
+                      <button
+                        type="button"
+                        onClick={execution.cancel}
+                        className="mt-4 rounded border border-border px-4 py-2 text-sm"
+                      >
+                        Cancel experiment
+                      </button>
+                    </div>
+                  )}
+
+                  {execution.experiment?.status === 'cancelled' && !isRunning && (
+                    <div role="status" className="panel">
+                      Experiment cancelled. Record retained in history.
                     </div>
                   )}
 
@@ -385,6 +348,12 @@ const Index = () => {
               transition={{ duration: 0.2 }}
             >
               <ValidationModule />
+            </motion.div>
+          )}
+
+          {activeTab === 'history' && (
+            <motion.div key="history">
+              <ExperimentHistory />
             </motion.div>
           )}
 

@@ -1,3 +1,5 @@
+import rateLimit from '@fastify/rate-limit';
+import helmet from '@fastify/helmet';
 import Fastify from 'fastify';
 
 import { healthRoutes } from './routes/health';
@@ -37,6 +39,34 @@ export function buildApp(logger = true, recoverJobs = false) {
     return reply.code(500).send({
       error: 'INTERNAL_SERVER_ERROR',
     });
+  });
+
+  app.register(helmet);
+
+  app.register(rateLimit, {
+    max: 300,
+    timeWindow: '1 minute',
+  });
+
+  app.addHook('onRequest', async (request, reply) => {
+    const origin = request.headers.origin;
+
+    const allowedOrigins = new Set([
+      'http://localhost:8080',
+      'http://127.0.0.1:8080',
+      'http://localhost:3001',
+      'http://127.0.0.1:3001',
+    ]);
+
+    if (
+      !['GET', 'HEAD', 'OPTIONS'].includes(request.method) &&
+      origin &&
+      !allowedOrigins.has(origin)
+    ) {
+      return reply.code(403).send({
+        error: 'ORIGIN_NOT_ALLOWED',
+      });
+    }
   });
 
   app.register(healthRoutes);
