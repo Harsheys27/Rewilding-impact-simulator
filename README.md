@@ -1,248 +1,192 @@
 # Rewilding Impact Simulator
 
-An AI-powered ecosystem modeling platform that simulates species reintroduction and predicts long-term ecological outcomes using Monte Carlo simulations, climate scenarios, and food-web interactions.
+### An experimental computational ecology platform
+
+Explore ecological restoration, species reintroduction,
+population dynamics and ecosystem uncertainty through
+reproducible scientific simulations.
+
+![Version](https://img.shields.io/badge/version-2.0.0-16836b)
+![Status](https://img.shields.io/badge/status-experimental-orange)
+![CI](https://github.com/Harsheys27/Rewilding-impact-simulator/actions/workflows/ci.yml/badge.svg?branch=redevelopment-v2)
 
 ## Overview
 
-Rewilding Impact Simulator is an interactive web application that enables users to explore ecosystems around the world and evaluate the impact of reintroducing extinct species into existing habitats. The simulator models population dynamics, species interactions, climate change effects, uncertainty, and ecosystem stability to generate data-driven recommendations for conservation strategies.
+Rewilding Impact Simulator combines mathematical ecology,
+stochastic population modelling, historical environmental
+data and interactive visualisation in a unified research
+workspace.
 
----
+The platform is designed for exploratory research,
+ecological education and conservation scenario analysis.
 
-## Features
+No account or registration is required.
 
-* 🌎 Explore different regions and ecosystems
-* 🦣 Reintroduce extinct species into existing habitats
-* 📈 Run Monte Carlo ecosystem simulations
-* 🌡️ Simulate multiple climate scenarios
-* 🌿 Analyze population trajectories over time
-* 📊 Visualize uncertainty bands and survival probabilities
-* 🕸️ Generate food-web interaction graphs
-* 💚 Evaluate ecosystem health and stability
-* 🤖 Produce recommendation messages for conservation planning
-* 🔬 Validate simulations using historical case studies
-* ⚙️ Inspect the complete simulation pipeline
+## Capabilities
 
----
+- Interactive ecosystem atlas
+- Species reintroduction experiments
+- Seeded Monte Carlo simulations
+- Population dynamics and ecological interactions
+- Climate scenario modelling
+- Population persistence estimates
+- Conditional uncertainty intervals
+- Historical Yellowstone wolf hindcasting
+- Demographic parameter calibration
+- Sensitivity analysis and calibration heatmaps
+- Background computational workers
+- Persistent anonymous experiment archives
+- JSON experiment export
 
-## Tech Stack
+## Scientific Evidence
 
-### Frontend
+The Yellowstone research module incorporates evidence from:
 
-* React 18
-* TypeScript
-* Vite
-* Tailwind CSS
-* React Router DOM
-* Framer Motion
-* Recharts
-* Lucide React
+- National Park Service wildlife reports
+- NASA POWER historical climate observations
+- Global Biodiversity Information Facility occurrence records
 
-### State Management
+Observed, derived and assumed information are distinguished
+within the evidence pipeline.
 
-* TanStack Query
+Species occurrence records are not population estimates.
+Demographic parameters remain provisional.
 
-### Testing
+## Retrospective Evaluation
 
-* Vitest
-* Playwright
+| Model | Holdout MAE (wolves) |
+|---|---:|
+| Original provisional model | 8.76 |
+| Calibrated model | 19.07 |
+| Last training observation baseline | 23.00 |
+| Initial population baseline | 74.00 |
 
----
+Calibration improved training fit but worsened holdout
+performance. The original parameters remain the default.
 
-## Project Architecture
+These results represent a limited retrospective experiment,
+not independently validated predictive accuracy.
 
-```text
-src/
-│
-├── pages/               # Application pages
-├── components/          # UI Components
-├── components/ui/       # Reusable UI elements
-├── lib/                 # Core simulation logic
-├── regionsData.ts       # Ecosystem and species datasets
-├── simulationEngine.ts  # Monte Carlo simulation engine
-├── recommendationEngine.ts
-├── dataPipeline.ts
-└── validationScenarios.ts
-```
+See [Scientific evaluation](docs/science/scientific-evaluation.md).
 
----
+## Architecture
 
-# How It Works
+    Browser
+       |
+    Caddy HTTPS reverse proxy
+       |
+       +-- React / TypeScript frontend
+       |
+       +-- Fastify REST API
+              |
+              +-- Computational workers
+              |
+              +-- PostgreSQL / Drizzle ORM
 
-### 1. Region Selection
+## Technology Stack
 
-Users browse regions and ecosystems and select species already present in the habitat.
+| Layer | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Styling | Tailwind CSS |
+| Visualisation | Recharts |
+| Backend | Fastify, Node.js |
+| Database | PostgreSQL 17 |
+| ORM | Drizzle |
+| Computation | TypeScript, worker threads |
+| Testing | Vitest, Node.js test runner |
+| Infrastructure | Docker Compose, Caddy |
+| Continuous integration | GitHub Actions |
 
-### 2. Species Reintroduction
+## Local Development
 
-Extinct species can be added to the ecosystem to simulate rewilding scenarios.
+Requirements:
 
-### 3. Simulation Engine
-
-The platform models:
-
-* Birth and death rates
-* Carrying capacity
-* Climate adaptation
-* Species interactions
-* Competition and predation
-* Environmental noise
-* Extreme climate events
-* Genetic fitness
-
-using Monte Carlo simulations.
-
-### 4. Analysis
-
-The simulator generates:
-
-* Population trends
-* Survival probabilities
-* Ecosystem health scores
-* Stability metrics
-* Trophic interactions
-* Conservation recommendations
-
----
-
-# 📊 Simulation Components
-
-## Population Dynamics
-
-Models species populations over time using:
-
-* Logistic growth
-* Interaction coefficients
-* Climate survival modifiers
-* Environmental noise
-* Allee effects
-
----
-
-## Climate Scenarios
-
-Supports future climate projections and temperature changes to analyze ecosystem resilience.
-
----
-
-## Food Web Analysis
-
-Automatically generates trophic interactions including:
-
-* Predation
-* Competition
-* Ecosystem relationships
-
----
-
-## Uncertainty Analysis
-
-Multiple Monte Carlo runs provide:
-
-* Confidence intervals
-* Uncertainty bands
-* Survival probabilities
-
----
-
-## Recommendation Engine
-
-Generates AI-assisted conservation strategies based on:
-
-* Ecosystem stability
-* Population viability
-* Climate conditions
-* Species survival probability
-
----
-
-# Validation Module
-
-Includes scenario-based validation using historical ecological restoration examples such as:
-
-* Yellowstone Wolf Reintroduction
-
-This allows comparison between simulated and known ecological outcomes.
-
----
-
-# Visualization
-
-The platform provides:
-
-* Population charts
-* Ecosystem health metrics
-* Food-web graphs
-* Survival probability analysis
-* Recommendation panels
-* Data pipeline visualizations
-
----
-
-# Core Algorithms
-
-* Monte Carlo Simulation
-* Logistic Population Growth
-* Species Interaction Modeling
-* Trophic Network Analysis
-* Climate-Aware Population Dynamics
-* Ecosystem Stability Assessment
-* Recommendation Generation
-
----
-
-# 🛠 Installation
+- Node.js 24 LTS
+- npm
+- Docker with Docker Compose
 
 Clone the repository:
 
-```bash
-git clone https://github.com/yourusername/rewilding-impact-simulator.git
-```
+    git clone https://github.com/Harsheys27/Rewilding-impact-simulator.git
+    cd Rewilding-impact-simulator
+    git checkout redevelopment-v2
+    npm ci
 
-Install dependencies:
+Configure the development environment using .env.example.
+Replace placeholder credentials with local development values.
 
-```bash
-npm install
-```
+Start the database:
 
-Run locally:
+    npm run db:up
+    npm run db:migrate
 
-```bash
-npm run dev
-```
+Start the API and frontend in separate terminals:
 
-Build for production:
+    npm run server:dev
+    npm run dev
 
-```bash
-npm run build
-```
+Open http://127.0.0.1:8080.
 
----
+## Engineering Verification
 
-# Future Improvements
+    npm run lint
+    npx tsc --noEmit -p tsconfig.app.json
+    npx tsc --noEmit -p tsconfig.node.json
+    npm run server:typecheck
+    npm run server:test
+    npm test
+    npm run build
+    npm audit --omit=dev
 
-* Graph Neural Networks for food-web analysis
-* Real biodiversity datasets integration
-* Satellite and climate data APIs
-* Multi-agent ecosystem modeling
-* Reinforcement learning for conservation optimization
-* Species migration simulations
-* Genetic evolution and adaptation modules
-* AI-powered policy recommendation system
+The December 2026 redevelopment checkpoint passed
+678 automated tests, including 30 backend integration tests.
 
----
+## Production Deployment
 
-#  Author
+See [Deployment guide](docs/deployment.md).
+
+## Privacy
+
+The application uses anonymous browser workspaces.
+No account, email address or password is required.
+
+See [Privacy and workspace information](docs/privacy.md).
+
+## Scientific Limitations
+
+This software is an experimental research platform,
+not a validated ecological forecasting system.
+
+Model parameters, ecological interactions, climate
+assumptions and recommendation rules require further
+independent scientific evaluation.
+
+Outputs must not be used as the sole basis for real-world
+conservation, ecological restoration or policy decisions.
+
+The recommendation system is rule-based, not a trained
+machine learning model.
 
 ## Authors
 
-**Divya Dahiya**  
-*B.Tech Biotechnology — SRM Institute of Science and Technology*  
-Focused on biotechnology, life sciences, and sustainable ecosystem and conservation solutions.
+**Divya Dahiya**
 
-**Harshit Chaturvedi**  
-*B.Tech Computer Science and Engineering — SRM Institute of Science and Technology*  
-Focused on software development, artificial intelligence, and building technology-driven solutions for real-world problems.
+Biotechnology — SRM Institute of Science and Technology
 
----
+Life sciences, ecological restoration and conservation.
 
-## If you found this project interesting, consider giving the repository a star!:)
+**Harshit Chaturvedi**
+
+Computer Science and Engineering —
+SRM Institute of Science and Technology
+
+Software engineering, computational modelling and
+technical infrastructure.
+
+
+## Release Status
+
+V2 is available for local execution. No public service is hosted.
+
+See [Release status](docs/release-status.md).

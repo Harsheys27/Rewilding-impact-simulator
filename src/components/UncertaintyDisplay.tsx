@@ -60,7 +60,7 @@ export function UncertaintyDisplay({ result }: { result: SimulationResult }) {
         </AreaChart>
       </ResponsiveContainer>
       <p className="text-xs text-muted-foreground mt-2 text-center">
-        Shaded regions show 50% and 90% confidence intervals from Monte Carlo simulation
+        Shaded regions show central 50% and 90% empirical simulation intervals, conditional on the selected model assumptions.
       </p>
     </div>
   );

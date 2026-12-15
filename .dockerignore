@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.github
+.env
+.env.*
+*.log
+*.sql.gz
+coverage
+test-results
+playwright-report
+.DS_Store
+.vscode
+data/raw

@@ -7,6 +7,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { getAvailableSpecies, getAvailableLocations, getLocationData, createSpeciesAgent } from '@/lib/dataPipeline';
 import type { SimulationConfig, ClimateScenario } from '@/lib/types';
+import { createSeededRandom } from '@/lib/random';
 
 interface Props {
   onRun: (config: SimulationConfig) => void;
@@ -30,7 +31,11 @@ export function SimulationControls({ onRun, isRunning }: Props) {
     // Support format: "Name:pop,Name:pop" or just "Name"
     return urlSpecies.split(',').map(entry => {
       const [name, popStr] = entry.split(':');
-      return { name: name.trim(), population: parseInt(popStr) || 50 };
+      const population = Number.parseInt(popStr, 10);
+      return {
+        name: name.trim(),
+        population: Number.isNaN(population) ? 50 : population,
+      };
     }).filter(e => e.name);
   };
 
@@ -47,12 +52,43 @@ export function SimulationControls({ onRun, isRunning }: Props) {
   const [climateScenario, setClimateScenario] = useState<ClimateScenario>('current');
   const [years, setYears] = useState(30);
   const [monteCarloRuns, setMonteCarloRuns] = useState(50);
+  const [seed, setSeed] = useState('42');
+
+const numericSeed = Number(seed);
+
+const isValidSeed =
+  seed.trim() !== '' &&
+  Number.isInteger(numericSeed) &&
+  numericSeed >= 0 &&
+  numericSeed <= 0xffffffff;
   const [useGeneticOptimization, setUseGeneticOptimization] = useState(false);
   const [addingSpecies, setAddingSpecies] = useState(false);
 
   const availableSpecies = getAvailableSpecies().filter(s => !selectedSpecies.find(ss => ss.name === s));
 
+  const invalidSpecies = selectedSpecies.filter(
+    species =>
+      !getAvailableSpecies().includes(species.name) ||
+      !Number.isInteger(species.population) ||
+      species.population < 0 ||
+      species.population > 1_000_000_000,
+  );
+
+  const hasDuplicateSpecies =
+    new Set(selectedSpecies.map(s => s.name)).size !==
+    selectedSpecies.length;
+
   const handleRun = () => {
+  if (
+    !isValidSeed ||
+    invalidSpecies.length > 0 ||
+    hasDuplicateSpecies ||
+    selectedSpecies.length === 0
+  ) return;
+
+  const random = createSeededRandom(
+  (numericSeed ^ 0x9e3779b9) >>> 0
+);
     const locData = getLocationData(location);
     const climateParams = {
       current: { scenario: 'current' as const, baseTemp: locData.baseTemp, tempChangePerYear: 0.02, precipitationChange: 1.0, extremeEventFrequency: 2 },
@@ -61,30 +97,40 @@ export function SimulationControls({ onRun, isRunning }: Props) {
     };
 
     const agents = selectedSpecies
-      .map(s => createSpeciesAgent(s.name, s.population, useGeneticOptimization))
-      .filter(Boolean) as NonNullable<ReturnType<typeof createSpeciesAgent>>[];
+  .map(s =>
+    createSpeciesAgent(
+      s.name,
+      s.population,
+      useGeneticOptimization,
+      random
+    )
+  )
+  .filter(Boolean) as NonNullable<
+    ReturnType<typeof createSpeciesAgent>
+  >[];
 
     onRun({
-      species: agents,
-      climate: climateParams[climateScenario],
-      years,
-      location,
-      monteCarloRuns,
-      useGeneticOptimization,
+  species: agents,
+  climate: climateParams[climateScenario],
+  years,
+  location,
+  monteCarloRuns,
+  useGeneticOptimization,
+        seed: numericSeed,
     });
   };
 
   return (
-    <div className="panel space-y-4">
+    <div className="panel space-y-6">
       <h2 className="data-label flex items-center gap-2">
-        <Settings2 className="w-4 h-4" /> Simulation Parameters
+        <Settings2 className="w-4 h-4" /> Experiment configuration
       </h2>
 
       {/* Location */}
       <div>
         <label className="text-xs text-muted-foreground mb-1 block">Location</label>
         <Select value={location} onValueChange={setLocation}>
-          <SelectTrigger className="bg-secondary border-border">
+          <SelectTrigger aria-label="Study location" className="bg-secondary border-border">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -99,7 +145,7 @@ export function SimulationControls({ onRun, isRunning }: Props) {
       <div>
         <label className="text-xs text-muted-foreground mb-1 block">Climate Scenario</label>
         <Select value={climateScenario} onValueChange={(v) => setClimateScenario(v as ClimateScenario)}>
-          <SelectTrigger className="bg-secondary border-border">
+          <SelectTrigger aria-label="Climate scenario" className="bg-secondary border-border">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -115,10 +161,11 @@ export function SimulationControls({ onRun, isRunning }: Props) {
         <label className="text-xs text-muted-foreground mb-1 block">Species ({selectedSpecies.length})</label>
         <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
           {selectedSpecies.map((sp, i) => (
-            <div key={sp.name} className="bg-secondary rounded-md p-2">
+            <div key={`${sp.name}-${i}`} className="bg-secondary rounded-md p-2">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-sm font-medium text-foreground truncate">{sp.name}</span>
                 <button
+                  aria-label={`Remove ${sp.name}`}
                   onClick={() => setSelectedSpecies(prev => prev.filter((_, idx) => idx !== i))}
                   className="text-muted-foreground hover:text-destructive transition-colors flex-shrink-0"
                 >
@@ -129,6 +176,10 @@ export function SimulationControls({ onRun, isRunning }: Props) {
                 <span className="text-xs text-muted-foreground w-8">Pop:</span>
                 <input
                   type="number"
+                  aria-label={`${sp.name} initial population`}
+                  min={0}
+                  max={1000000000}
+                  step={1}
                   value={sp.population}
                   onChange={(e) => {
                     const val = parseInt(e.target.value) || 0;
@@ -142,7 +193,7 @@ export function SimulationControls({ onRun, isRunning }: Props) {
 
           {addingSpecies && availableSpecies.length > 0 ? (
             <Select onValueChange={(v) => { setSelectedSpecies(prev => [...prev, { name: v, population: 50 }]); setAddingSpecies(false); }}>
-              <SelectTrigger className="bg-secondary border-border">
+              <SelectTrigger aria-label="Add species" className="bg-secondary border-border">
                 <SelectValue placeholder="Select species..." />
               </SelectTrigger>
               <SelectContent>
@@ -169,7 +220,7 @@ export function SimulationControls({ onRun, isRunning }: Props) {
           <label className="text-xs text-muted-foreground">Simulation Duration</label>
           <span className="text-xs text-primary font-display">{years} years</span>
         </div>
-        <Slider value={[years]} onValueChange={([v]) => setYears(v)} min={10} max={100} step={5} />
+        <Slider aria-label="Simulation duration in years" value={[years]} onValueChange={([v]) => setYears(v)} min={10} max={100} step={5} />
       </div>
 
       {/* Monte Carlo Runs */}
@@ -178,22 +229,75 @@ export function SimulationControls({ onRun, isRunning }: Props) {
           <label className="text-xs text-muted-foreground">Monte Carlo Runs</label>
           <span className="text-xs text-primary font-display">{monteCarloRuns}</span>
         </div>
-        <Slider value={[monteCarloRuns]} onValueChange={([v]) => setMonteCarloRuns(v)} min={10} max={200} step={10} />
+        <Slider aria-label="Monte Carlo runs" value={[monteCarloRuns]} onValueChange={([v]) => setMonteCarloRuns(v)} min={10} max={200} step={10} />
       </div>
 
-      {/* Genetic Optimization */}
+      {/* Hypothetical genetic fitness */}
+
+{/* Simulation Seed */}
+<div className="space-y-1">
+  <label
+    htmlFor="simulation-seed"
+    className="text-xs text-muted-foreground block"
+  >
+    Simulation Seed
+  </label>
+
+  <input
+    id="simulation-seed"
+    type="number"
+    min={0}
+    max={4294967295}
+    step={1}
+    value={seed}
+    onChange={e => setSeed(e.target.value)}
+    disabled={isRunning}
+    aria-invalid={!isValidSeed}
+    className="w-full bg-secondary border border-border rounded-md px-3 py-2 text-sm text-foreground"
+  />
+
+  <p className="text-xs text-muted-foreground">
+    Identical settings and seeds reproduce results.
+  </p>
+
+  {!isValidSeed && (
+    <p className="text-xs text-destructive">
+      Enter an integer between 0 and 4294967295.
+    </p>
+  )}
+</div>
+
+
       <div className="flex items-center justify-between">
         <div>
-          <label className="text-xs text-foreground">Genetic Optimization</label>
-          <p className="text-xs text-muted-foreground">CRISPR-enhanced fitness</p>
+          <label className="text-xs text-foreground">Hypothetical genetic fitness</label>
+          <p className="text-xs text-muted-foreground">Experimental fitness adjustment; not a gene-editing model</p>
         </div>
-        <Switch checked={useGeneticOptimization} onCheckedChange={setUseGeneticOptimization} />
+        <Switch aria-label="Hypothetical genetic fitness" checked={useGeneticOptimization} onCheckedChange={setUseGeneticOptimization} />
       </div>
+
+      {(invalidSpecies.length > 0 || hasDuplicateSpecies) && (
+        <div role="alert" className="science-note">
+          Use supported, unique species with integer populations
+          between zero and one billion.
+        </div>
+      )}
+
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Climate scenarios and demographic parameters are
+        provisional model assumptions.
+      </p>
 
       {/* Run Button */}
       <Button
         onClick={handleRun}
-        disabled={isRunning || selectedSpecies.length === 0}
+        disabled={
+  isRunning ||
+  selectedSpecies.length === 0 ||
+  !isValidSeed ||
+  invalidSpecies.length > 0 ||
+  hasDuplicateSpecies
+}
         className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-display"
       >
         {isRunning ? (

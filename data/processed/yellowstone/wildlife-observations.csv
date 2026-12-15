@@ -1,0 +1,19 @@
+year,species,scientific_name,spatial_scope,metric,value,unit,evidence_type,source_file,source_text_line,notes
+2003,Gray Wolf,Canis lupus,Yellowstone National Park,population_count,174,individuals,observed,nps-2020.pdf,18,Retrospective reported count
+2005,Gray Wolf,Canis lupus,Yellowstone National Park,population_count,118,individuals,observed,nps-2008.pdf,141,Retrospective reported count
+2007,Gray Wolf,Canis lupus,Yellowstone National Park,population_count,171,individuals,observed,nps-2008.pdf,141,Retrospective reported count
+2008,Gray Wolf,Canis lupus,Yellowstone National Park,population_count,124,individuals,observed,nps-2008.pdf,139,Minimum reported count
+2020,Gray Wolf,Canis lupus,Yellowstone National Park,population_count,123,individuals,observed,nps-2020.pdf,72,Minimum reported count
+2022,Gray Wolf,Canis lupus,Yellowstone National Park,population_count,108,individuals,observed,nps-2022.pdf,174,Minimum reported count
+2024,Gray Wolf,Canis lupus,Yellowstone National Park,population_count,108,individuals,observed,nps-2024.pdf,134,Reported year-end count
+2025,Gray Wolf,Canis lupus,Yellowstone National Park,population_count,84,individuals,observed,nps-2025.pdf,223,Reported year-end count
+2024,Elk,Cervus canadensis,Northern Yellowstone herd,survey_count,5597,individuals,observed,nps-2024.pdf,871,March helicopter classification survey
+2025,Elk,Cervus canadensis,Northern Yellowstone herd,survey_count,7226,individuals,observed,nps-2025.pdf,1042,April helicopter classification survey
+2020,Gray Wolf,Canis lupus,Yellowstone National Park,adult_count,69,individuals,observed,nps-2020.pdf,72,Reported adult count
+2020,Gray Wolf,Canis lupus,Yellowstone National Park,pup_count,54,individuals,observed,nps-2020.pdf,72,Reported pup count
+2022,Gray Wolf,Canis lupus,Yellowstone National Park,adult_count,68,individuals,observed,nps-2022.pdf,174,Reported adult count
+2022,Gray Wolf,Canis lupus,Yellowstone National Park,pup_count,40,individuals,observed,nps-2022.pdf,174,Reported pup count
+2024,Gray Wolf,Canis lupus,Yellowstone National Park,adult_count,71,individuals,observed,nps-2024.pdf,134,Reported adult count
+2024,Gray Wolf,Canis lupus,Yellowstone National Park,pup_count,37,individuals,observed,nps-2024.pdf,134,Reported pup count
+2025,Gray Wolf,Canis lupus,Yellowstone National Park,adult_count,67,individuals,observed,nps-2025.pdf,223,Reported adult count
+2025,Gray Wolf,Canis lupus,Yellowstone National Park,pup_count,17,individuals,observed,nps-2025.pdf,223,Reported pup count

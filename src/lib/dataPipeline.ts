@@ -1,6 +1,7 @@
 import type { SpeciesTraits, SpeciesAgent, GeneticFitness } from './types';
+import type { RandomGenerator } from './random';
 
-// Curated ecological data representing real species parameters
+// Provisional species parameters; empirical sourcing is pending.
 // In production, this would pull from IUCN, GBIF, NASA/NOAA APIs
 const SPECIES_DATABASE: Record<string, SpeciesTraits> = {
   // ─── Existing temperate species ───
@@ -129,14 +130,37 @@ export function getSpeciesTraits(name: string): SpeciesTraits | undefined {
   return SPECIES_DATABASE[name];
 }
 
-function generateGeneticFitness(optimized: boolean): GeneticFitness {
+
+function generateGeneticFitness(
+  optimized: boolean,
+  random: RandomGenerator
+): GeneticFitness {
   const base = optimized ? 0.7 : 0.5;
   const variance = optimized ? 0.15 : 0.25;
-  const cr = Math.min(1, Math.max(0.1, base + (Math.random() - 0.5) * variance));
-  const dr = Math.min(1, Math.max(0.1, base + (Math.random() - 0.5) * variance));
-  const rs = Math.min(1, Math.max(0.1, base + (Math.random() - 0.5) * variance));
-  return { climateResilience: cr, diseaseResistance: dr, reproductiveSuccess: rs, overall: (cr + dr + rs) / 3 };
+
+  const cr = Math.min(
+    1,
+    Math.max(0.1, base + (random() - 0.5) * variance)
+  );
+
+  const dr = Math.min(
+    1,
+    Math.max(0.1, base + (random() - 0.5) * variance)
+  );
+
+  const rs = Math.min(
+    1,
+    Math.max(0.1, base + (random() - 0.5) * variance)
+  );
+
+  return {
+    climateResilience: cr,
+    diseaseResistance: dr,
+    reproductiveSuccess: rs,
+    overall: (cr + dr + rs) / 3,
+  };
 }
+
 
 export function buildInteractionCoefficients(agents: SpeciesAgent[]): void {
   for (const agent of agents) {
@@ -157,21 +181,30 @@ export function buildInteractionCoefficients(agents: SpeciesAgent[]): void {
   }
 }
 
+
+
 export function createSpeciesAgent(
   speciesName: string,
   initialPopulation: number,
-  geneticallyOptimized: boolean
+  geneticallyOptimized: boolean,
+  random: RandomGenerator
 ): SpeciesAgent | null {
   const traits = SPECIES_DATABASE[speciesName];
+
   if (!traits) return null;
+
   return {
-    id: `${speciesName}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    id: speciesName,
     species: { ...traits },
     population: initialPopulation,
-    geneticFitness: generateGeneticFitness(geneticallyOptimized),
+    geneticFitness: generateGeneticFitness(
+      geneticallyOptimized,
+      random
+    ),
     interactionCoefficients: {},
   };
 }
+
 
 export function getTrophicInteractions(agents: SpeciesAgent[]) {
   const interactions: { source: string; target: string; type: 'predation' | 'competition' | 'mutualism'; strength: number }[] = [];
@@ -190,9 +223,29 @@ export function getTrophicInteractions(agents: SpeciesAgent[]) {
 }
 
 export const PIPELINE_STAGES = [
-  { name: 'Data Ingestion', description: 'Fetching from IUCN Red List, GBIF occurrence data, NASA/NOAA climate records', status: 'complete' as const },
-  { name: 'Species Trait Extraction', description: 'Parsing diet, reproduction rate, habitat preferences, lifespan data', status: 'complete' as const },
-  { name: 'Parameter Mapping', description: 'Converting traits to simulation coefficients: birth/death rates, interaction matrices', status: 'complete' as const },
-  { name: 'Climate Integration', description: 'Integrating temperature projections, precipitation models, extreme event forecasts', status: 'complete' as const },
-  { name: 'Validation Check', description: 'Cross-referencing against known reintroduction outcomes', status: 'complete' as const },
+  {
+    name: 'Data Ingestion',
+    description: 'External ecological dataset ingestion is pending.',
+    status: 'pending' as const,
+  },
+  {
+    name: 'Species Trait Extraction',
+    description: 'Existing species traits are provisional assumptions.',
+    status: 'provisional' as const,
+  },
+  {
+    name: 'Parameter Mapping',
+    description: 'Model parameters are mapped to the simulation engine; empirical calibration is pending.',
+    status: 'provisional' as const,
+  },
+  {
+    name: 'Climate Integration',
+    description: 'Scenario-based climate assumptions are implemented. Historical climate ingestion is pending.',
+    status: 'provisional' as const,
+  },
+  {
+    name: 'Validation Check',
+    description: 'Computational regression tests are implemented. Independent empirical validation is pending.',
+    status: 'pending' as const,
+  },
 ];

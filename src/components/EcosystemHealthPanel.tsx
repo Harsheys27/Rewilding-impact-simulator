@@ -14,7 +14,7 @@ export function EcosystemHealthPanel({ result }: { result: SimulationResult }) {
 
   return (
     <div className="panel">
-      <h3 className="data-label mb-2">Ecosystem Health</h3>
+      <h3 className="data-label mb-2">Species Persistence</h3>
       <div className="flex items-baseline gap-2 mb-3">
         <span className="data-value">{(finalHealth * 100).toFixed(0)}%</span>
         <span className={`text-sm font-display ${healthColor}`}>{healthLabel}</span>

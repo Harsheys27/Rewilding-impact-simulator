@@ -9,7 +9,7 @@ export function StatusBar({ result, config }: { result: SimulationResult; config
   const metrics = [
     {
       icon: Activity,
-      label: 'Ecosystem Stability',
+      label: 'Population Stability Proxy',
       value: `${(result.ecosystemStability * 100).toFixed(0)}%`,
       color: result.ecosystemStability > 0.6 ? 'text-success' : 'text-accent',
     },
