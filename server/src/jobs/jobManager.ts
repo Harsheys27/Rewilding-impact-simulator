@@ -67,7 +67,7 @@ export class JobManager {
       );
   }
 
-  async enqueue(id: string) {
+  async enqueue(id: string, workspaceHash: string) {
     const previous = this.submissionLock;
 
     let release!: () => void;
@@ -83,7 +83,7 @@ export class JobManager {
         throw new JobError(503, 'Execution service unavailable.');
       }
 
-      const experiment = await getExperiment(id);
+      const experiment = await getExperiment(id, workspaceHash);
 
       if (!experiment) {
         throw new JobError(404, 'Experiment not found.');
@@ -125,6 +125,7 @@ export class JobManager {
         })
         .where(and(
           eq(experiments.id, id),
+          eq(experiments.workspaceHash, workspaceHash),
           eq(experiments.status, 'draft'),
         ))
         .returning();
@@ -290,7 +291,7 @@ export class JobManager {
     }
   }
 
-  async cancel(id: string) {
+  async cancel(id: string, workspaceHash: string) {
     const [updated] = await db.update(experiments)
       .set({
         status: 'cancelled',
@@ -299,12 +300,13 @@ export class JobManager {
       })
       .where(and(
         eq(experiments.id, id),
+        eq(experiments.workspaceHash, workspaceHash),
         inArray(experiments.status, ['queued', 'running']),
       ))
       .returning();
 
     if (!updated) {
-      const existing = await getExperiment(id);
+      const existing = await getExperiment(id, workspaceHash);
 
       throw new JobError(
         existing ? 409 : 404,

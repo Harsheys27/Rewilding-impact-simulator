@@ -21,6 +21,7 @@ import {
 } from '../../src/lib/simulationEngine';
 
 const app = buildApp(false);
+let workspaceCookie: string;
 const ids: string[] = [];
 
 const config = {
@@ -44,6 +45,20 @@ const config = {
 
 before(async () => {
   await app.ready();
+
+  const session = await app.inject({
+    method: 'GET',
+    url: '/api/v1/experiments',
+  });
+
+  assert.equal(session.statusCode, 200);
+
+  const cookie = session.cookies.find(
+    item => item.name.endsWith('rewilding_workspace'),
+  );
+
+  assert.ok(cookie);
+  workspaceCookie = `${cookie.name}=${cookie.value}`;
 });
 
 after(async () => {
@@ -64,6 +79,7 @@ async function create(
   kind: 'simulation' | 'research' = 'simulation',
 ) {
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'POST',
     url: '/api/v1/experiments',
     payload: {
@@ -83,6 +99,7 @@ async function create(
 
 async function start(id: string) {
   return app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'POST',
     url: `/api/v1/experiments/${id}/run`,
   });
@@ -90,6 +107,7 @@ async function start(id: string) {
 
 async function read(id: string) {
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'GET',
     url: `/api/v1/experiments/${id}`,
   });
@@ -250,6 +268,7 @@ test('cancels an accepted experiment', async () => {
   assert.equal((await start(id)).statusCode, 202);
 
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'POST',
     url: `/api/v1/experiments/${id}/cancel`,
   });
@@ -270,6 +289,7 @@ test('rejects cancellation of a draft', async () => {
   const id = await create();
 
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'POST',
     url: `/api/v1/experiments/${id}/cancel`,
   });

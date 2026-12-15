@@ -1,3 +1,4 @@
+import { getWorkspace } from '../workspace/session';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 
@@ -17,6 +18,9 @@ export async function executionRoutes(
   const { jobs } = options;
 
   app.post('/experiments/:id/run', async (request, reply) => {
+
+    const workspaceHash = getWorkspace(request, reply);
+
     const parsed = idSchema.safeParse(request.params);
 
     if (!parsed.success) {
@@ -26,7 +30,7 @@ export async function executionRoutes(
     }
 
     try {
-      const experiment = await jobs.enqueue(parsed.data.id);
+      const experiment = await jobs.enqueue(parsed.data.id, workspaceHash);
 
       return reply.code(202).send(experiment);
     } catch (error) {
@@ -42,6 +46,9 @@ export async function executionRoutes(
   });
 
   app.post('/experiments/:id/cancel', async (request, reply) => {
+
+    const workspaceHash = getWorkspace(request, reply);
+
     const parsed = idSchema.safeParse(request.params);
 
     if (!parsed.success) {
@@ -51,7 +58,7 @@ export async function executionRoutes(
     }
 
     try {
-      return await jobs.cancel(parsed.data.id);
+      return await jobs.cancel(parsed.data.id, workspaceHash);
     } catch (error) {
       if (error instanceof JobError) {
         return reply.code(error.statusCode).send({

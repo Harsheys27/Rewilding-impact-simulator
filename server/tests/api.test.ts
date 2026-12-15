@@ -13,10 +13,25 @@ import { db, closeDatabase } from '../src/db';
 import { experiments } from '../src/db/schema';
 
 const app = buildApp(false);
+let workspaceCookie: string;
 const createdIds: string[] = [];
 
 before(async () => {
   await app.ready();
+
+  const session = await app.inject({
+    method: 'GET',
+    url: '/api/v1/experiments',
+  });
+
+  assert.equal(session.statusCode, 200);
+
+  const cookie = session.cookies.find(
+    item => item.name.endsWith('rewilding_workspace'),
+  );
+
+  assert.ok(cookie);
+  workspaceCookie = `${cookie.name}=${cookie.value}`;
 });
 
 after(async () => {
@@ -33,6 +48,7 @@ after(async () => {
 
 test('health endpoint responds', async () => {
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'GET',
     url: '/health',
   });
@@ -43,6 +59,7 @@ test('health endpoint responds', async () => {
 
 test('database readiness responds', async () => {
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'GET',
     url: '/ready',
   });
@@ -59,6 +76,7 @@ test('creates and retrieves a persisted experiment', async () => {
   };
 
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'POST',
     url: '/api/v1/experiments',
     payload: {
@@ -85,6 +103,7 @@ test('creates and retrieves a persisted experiment', async () => {
   assert.equal(stored.name, created.name);
 
   const fetched = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'GET',
     url: `/api/v1/experiments/${created.id}`,
   });
@@ -95,6 +114,7 @@ test('creates and retrieves a persisted experiment', async () => {
 
 test('lists experiments with pagination', async () => {
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'GET',
     url: '/api/v1/experiments?limit=5&offset=0',
   });
@@ -106,6 +126,7 @@ test('lists experiments with pagination', async () => {
 
 test('rejects invalid experiment names', async () => {
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'POST',
     url: '/api/v1/experiments',
     payload: {
@@ -120,6 +141,7 @@ test('rejects invalid experiment names', async () => {
 
 test('rejects unsupported experiment types', async () => {
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'POST',
     url: '/api/v1/experiments',
     payload: {
@@ -134,6 +156,7 @@ test('rejects unsupported experiment types', async () => {
 
 test('rejects client-supplied results', async () => {
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'POST',
     url: '/api/v1/experiments',
     payload: {
@@ -149,6 +172,7 @@ test('rejects client-supplied results', async () => {
 
 test('rejects invalid UUIDs', async () => {
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'GET',
     url: '/api/v1/experiments/not-a-uuid',
   });
@@ -158,6 +182,7 @@ test('rejects invalid UUIDs', async () => {
 
 test('returns 404 for missing experiments', async () => {
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'GET',
     url: `/api/v1/experiments/${randomUUID()}`,
   });
@@ -167,6 +192,7 @@ test('returns 404 for missing experiments', async () => {
 
 test('rejects excessive pagination limits', async () => {
   const response = await app.inject({
+    headers: { cookie: workspaceCookie },
     method: 'GET',
     url: '/api/v1/experiments?limit=1000',
   });

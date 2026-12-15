@@ -1,3 +1,4 @@
+import { getWorkspace } from '../workspace/session';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 
@@ -26,6 +27,9 @@ export async function experimentRoutes(
   app: FastifyInstance,
 ) {
   app.post('/experiments', async (request, reply) => {
+
+    const workspaceHash = getWorkspace(request, reply);
+
     const parsed = createSchema.safeParse(request.body);
 
     if (!parsed.success) {
@@ -35,12 +39,15 @@ export async function experimentRoutes(
       });
     }
 
-    const experiment = await createExperiment(parsed.data);
+    const experiment = await createExperiment(parsed.data, workspaceHash);
 
     return reply.code(201).send(experiment);
   });
 
   app.get('/experiments', async (request, reply) => {
+
+    const workspaceHash = getWorkspace(request, reply);
+
     const parsed = querySchema.safeParse(request.query);
 
     if (!parsed.success) {
@@ -50,7 +57,7 @@ export async function experimentRoutes(
     }
 
     const { limit, offset } = parsed.data;
-    const items = await listExperiments(limit, offset);
+    const items = await listExperiments(workspaceHash, limit, offset);
 
     return {
       items,
@@ -60,6 +67,9 @@ export async function experimentRoutes(
   });
 
   app.get('/experiments/:id', async (request, reply) => {
+
+    const workspaceHash = getWorkspace(request, reply);
+
     const parsed = idSchema.safeParse(request.params);
 
     if (!parsed.success) {
@@ -68,7 +78,7 @@ export async function experimentRoutes(
       });
     }
 
-    const experiment = await getExperiment(parsed.data.id);
+    const experiment = await getExperiment(parsed.data.id, workspaceHash);
 
     if (!experiment) {
       return reply.code(404).send({

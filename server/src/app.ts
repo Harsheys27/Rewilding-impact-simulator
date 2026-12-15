@@ -1,6 +1,7 @@
 import rateLimit from '@fastify/rate-limit';
 import helmet from '@fastify/helmet';
 import Fastify from 'fastify';
+import cookie from '@fastify/cookie';
 
 import { healthRoutes } from './routes/health';
 import { experimentRoutes } from './routes/experiments';
@@ -42,6 +43,7 @@ export function buildApp(logger = true, recoverJobs = false) {
   });
 
   app.register(helmet);
+  app.register(cookie);
 
   app.register(rateLimit, {
     max: 300,

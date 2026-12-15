@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../db';
 import { experiments } from '../db/schema';
 
@@ -14,10 +14,12 @@ export const ENGINE_VERSION = 'v2-experimental-0.1.0';
 
 export async function createExperiment(
   input: CreateExperimentInput,
+  workspaceHash: string,
 ) {
   const [experiment] = await db
     .insert(experiments)
     .values({
+      workspaceHash,
       name: input.name,
       kind: input.kind,
       configuration: input.configuration,
@@ -30,6 +32,7 @@ export async function createExperiment(
 }
 
 export async function listExperiments(
+  workspaceHash: string,
   limit = 20,
   offset = 0,
 ) {
@@ -44,6 +47,7 @@ export async function listExperiments(
       updatedAt: experiments.updatedAt,
     })
     .from(experiments)
+    .where(eq(experiments.workspaceHash, workspaceHash))
     .orderBy(
       desc(experiments.createdAt),
       desc(experiments.id),
@@ -52,11 +56,14 @@ export async function listExperiments(
     .offset(offset);
 }
 
-export async function getExperiment(id: string) {
+export async function getExperiment(id: string, workspaceHash: string) {
   const [experiment] = await db
     .select()
     .from(experiments)
-    .where(eq(experiments.id, id))
+    .where(and(
+      eq(experiments.id, id),
+      eq(experiments.workspaceHash, workspaceHash),
+    ))
     .limit(1);
 
   return experiment ?? null;
