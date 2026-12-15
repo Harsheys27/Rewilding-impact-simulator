@@ -1,136 +1,186 @@
 # Rewilding Impact Simulator
 
-An interactive computational ecology platform for exploring species reintroduction, population dynamics, ecosystem interactions, and ecological uncertainty.
+### An experimental computational ecology platform
 
-**Version:** 0.1.0 — Development  
-**Status:** Under active redevelopment
+Explore ecological restoration, species reintroduction,
+population dynamics and ecosystem uncertainty through
+reproducible scientific simulations.
+
+![Version](https://img.shields.io/badge/version-2.0.0--rc.1-16836b)
+![Status](https://img.shields.io/badge/status-experimental-orange)
+![CI](https://github.com/Harsheys27/Rewilding-impact-simulator/actions/workflows/ci.yml/badge.svg?branch=redevelopment-v2)
 
 ## Overview
 
-Rewilding Impact Simulator provides an experimental environment for exploring how species reintroduction may influence ecological systems through mathematical population models and stochastic simulations.
+Rewilding Impact Simulator combines mathematical ecology,
+stochastic population modelling, historical environmental
+data and interactive visualisation in a unified research
+workspace.
 
-The project aims to develop a reproducible, scientifically grounded decision-support platform for ecological restoration and conservation research.
+The platform is designed for exploratory research,
+ecological education and conservation scenario analysis.
 
-## Current Capabilities
+No account or registration is required.
 
-- Interactive ecosystem and region exploration
-- Species reintroduction scenario configuration
-- Monte Carlo population simulations
+## Capabilities
+
+- Interactive ecosystem atlas
+- Species reintroduction experiments
+- Seeded Monte Carlo simulations
+- Population dynamics and ecological interactions
 - Climate scenario modelling
-- Population trajectory visualisation
-- Food-web interaction graphs
-- Population survival estimates
-- Ecological uncertainty visualisation
-- Heuristic ecosystem health and stability indicators
-- Rule-based conservation recommendations
-- Experimental historical scenario comparison
+- Population persistence estimates
+- Conditional uncertainty intervals
+- Historical Yellowstone wolf hindcasting
+- Demographic parameter calibration
+- Sensitivity analysis and calibration heatmaps
+- Background computational workers
+- Persistent anonymous experiment archives
+- JSON experiment export
 
-## Scientific Limitations
+## Scientific Evidence
 
-The current implementation is an experimental prototype.
+The Yellowstone research module incorporates evidence from:
 
-Species parameters, interaction coefficients, climate assumptions and historical comparison datasets require further sourcing, calibration and independent validation.
+- National Park Service wildlife reports
+- NASA POWER historical climate observations
+- Global Biodiversity Information Facility occurrence records
 
-Simulation outputs should not be interpreted as scientifically validated predictions or used as the sole basis for real-world conservation decisions.
+Observed, derived and assumed information are distinguished
+within the evidence pipeline.
 
-The current recommendation engine is rule-based and does not use a trained machine learning model.
+Species occurrence records are not population estimates.
+Demographic parameters remain provisional.
+
+## Retrospective Evaluation
+
+| Model | Holdout MAE (wolves) |
+|---|---:|
+| Original provisional model | 8.76 |
+| Calibrated model | 19.07 |
+| Last training observation baseline | 23.00 |
+| Initial population baseline | 74.00 |
+
+Calibration improved training fit but worsened holdout
+performance. The original parameters remain the default.
+
+These results represent a limited retrospective experiment,
+not independently validated predictive accuracy.
+
+See [Scientific evaluation](docs/science/scientific-evaluation.md).
+
+## Architecture
+
+    Browser
+       |
+    Caddy HTTPS reverse proxy
+       |
+       +-- React / TypeScript frontend
+       |
+       +-- Fastify REST API
+              |
+              +-- Computational workers
+              |
+              +-- PostgreSQL / Drizzle ORM
 
 ## Technology Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 18, TypeScript |
-| Build system | Vite 8 |
+| Frontend | React, TypeScript, Vite |
 | Styling | Tailwind CSS |
-| Routing | React Router 7 |
-| Animation | Framer Motion |
 | Visualisation | Recharts |
-| UI components | Radix UI |
-| Unit testing | Vitest 4 |
-| Browser testing infrastructure | Playwright |
-| Package management | npm |
+| Backend | Fastify, Node.js |
+| Database | PostgreSQL 17 |
+| ORM | Drizzle |
+| Computation | TypeScript, worker threads |
+| Testing | Vitest, Node.js test runner |
+| Infrastructure | Docker Compose, Caddy |
+| Continuous integration | GitHub Actions |
 
-## Project Architecture
+## Local Development
 
-```text
-src/
-├── components/
-│   └── ui/
-├── hooks/
-├── lib/
-│   ├── dataPipeline.ts
-│   ├── recommendationEngine.ts
-│   ├── regionsData.ts
-│   ├── simulationEngine.ts
-│   ├── types.ts
-│   ├── utils.ts
-│   └── validationScenarios.ts
-├── pages/
-├── test/
-├── App.tsx
-└── main.tsx
-```
+Requirements:
 
-## Getting Started
+- Node.js 24 LTS
+- npm
+- Docker with Docker Compose
 
 Clone the repository:
 
-```bash
-git clone https://github.com/Harsheys27/Rewilding-impact-simulator.git
-cd Rewilding-impact-simulator
-```
+    git clone https://github.com/Harsheys27/Rewilding-impact-simulator.git
+    cd Rewilding-impact-simulator
+    git checkout redevelopment-v2
+    npm ci
 
-Install dependencies:
+Configure the development environment using .env.example.
+Replace placeholder credentials with local development values.
 
-```bash
-npm ci
-```
+Start the database:
 
-Start the development server:
+    npm run db:up
+    npm run db:migrate
 
-```bash
-npm run dev
-```
+Start the API and frontend in separate terminals:
 
-Open http://localhost:8080.
+    npm run server:dev
+    npm run dev
 
-## Development Checks
+Open http://127.0.0.1:8080.
 
-```bash
-npm run lint
-npx tsc --noEmit -p tsconfig.app.json
-npm run test
-npm run build
-npm audit
-```
+## Engineering Verification
 
-Automated test coverage is currently limited and will be expanded during redevelopment.
+    npm run lint
+    npx tsc --noEmit -p tsconfig.app.json
+    npx tsc --noEmit -p tsconfig.node.json
+    npm run server:typecheck
+    npm run server:test
+    npm test
+    npm run build
+    npm audit --omit=dev
 
-## Redevelopment Roadmap
+The December 2026 redevelopment checkpoint passed
+678 automated tests, including 30 backend integration tests.
 
-- [x] Repository backup and branch setup
-- [x] Technical baseline audit
-- [ ] Code quality cleanup
-- [ ] Scientific simulation engine V2
-- [ ] Real ecological data integration
-- [ ] Scientific validation
-- [ ] Backend infrastructure
-- [ ] UI/UX redevelopment
-- [ ] Cinematic animations
-- [ ] Production deployment
+## Production Deployment
+
+See [Deployment guide](docs/deployment.md).
+
+## Privacy
+
+The application uses anonymous browser workspaces.
+No account, email address or password is required.
+
+See [Privacy and workspace information](docs/privacy.md).
+
+## Scientific Limitations
+
+This software is an experimental research platform,
+not a validated ecological forecasting system.
+
+Model parameters, ecological interactions, climate
+assumptions and recommendation rules require further
+independent scientific evaluation.
+
+Outputs must not be used as the sole basis for real-world
+conservation, ecological restoration or policy decisions.
+
+The recommendation system is rule-based, not a trained
+machine learning model.
 
 ## Authors
 
-**Divya Dahiya**  
-B.Tech Biotechnology — SRM Institute of Science and Technology
+**Divya Dahiya**
 
-Focused on biotechnology, life sciences, ecological restoration and conservation.
+Biotechnology — SRM Institute of Science and Technology
 
-**Harshit Chaturvedi**  
-B.Tech Computer Science and Engineering — SRM Institute of Science and Technology
+Life sciences, ecological restoration and conservation.
 
-Focused on software engineering, artificial intelligence and computational modelling.
+**Harshit Chaturvedi**
 
-## Research Disclaimer
+Computer Science and Engineering —
+SRM Institute of Science and Technology
 
-This project is under active development and is intended for experimental, educational and research-oriented exploration. Its scientific assumptions and outputs require further validation before operational use.
+Software engineering, computational modelling and
+technical infrastructure.
+
