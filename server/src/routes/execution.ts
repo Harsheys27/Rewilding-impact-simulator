@@ -17,7 +17,14 @@ export async function executionRoutes(
 ) {
   const { jobs } = options;
 
-  app.post('/experiments/:id/run', async (request, reply) => {
+  app.post('/experiments/:id/run', {
+    config: {
+      rateLimit: {
+        max: 10,
+        timeWindow: '1 minute',
+      },
+    },
+  }, async (request, reply) => {
 
     const workspaceHash = getWorkspace(request, reply);
 

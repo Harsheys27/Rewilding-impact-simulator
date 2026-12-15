@@ -1,0 +1,76 @@
+name: Engineering Verification
+
+on:
+  push:
+    branches:
+      - main
+      - redevelopment-v2
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+
+        env:
+          POSTGRES_DB: rewilding
+          POSTGRES_USER: rewilding
+          POSTGRES_PASSWORD: ci-test-only
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U rewilding"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+
+    env:
+      DATABASE_URL: postgresql://rewilding:ci-test-only@127.0.0.1:5432/rewilding
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Frontend type checking
+        run: |
+          npx tsc --noEmit -p tsconfig.app.json
+          npx tsc --noEmit -p tsconfig.node.json
+
+      - name: Backend type checking
+        run: npm run server:typecheck
+
+      - name: Database migrations
+        run: npm run db:migrate
+
+      - name: Backend integration tests
+        run: npm run server:test
+
+      - name: Frontend and scientific tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Runtime dependency audit
+        run: npm audit --omit=dev --audit-level=high

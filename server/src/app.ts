@@ -11,7 +11,13 @@ import { executionRoutes } from './routes/execution';
 
 export function buildApp(logger = true, recoverJobs = false) {
   const app = Fastify({
-    logger,
+    logger: logger ? {
+      redact: [
+        'req.headers.cookie',
+        'req.headers.authorization',
+        'res.headers["set-cookie"]',
+      ],
+    } : false,
     bodyLimit: 256 * 1024,
     requestTimeout: 15000,
     connectionTimeout: 10000,
@@ -53,12 +59,29 @@ export function buildApp(logger = true, recoverJobs = false) {
   app.addHook('onRequest', async (request, reply) => {
     const origin = request.headers.origin;
 
-    const allowedOrigins = new Set([
-      'http://localhost:8080',
-      'http://127.0.0.1:8080',
-      'http://localhost:3001',
-      'http://127.0.0.1:3001',
-    ]);
+    const production = process.env.NODE_ENV === 'production';
+
+    const allowedOrigins = new Set(
+      production
+        ? [process.env.PUBLIC_ORIGIN].filter(Boolean)
+        : [
+            'http://localhost:8080',
+            'http://127.0.0.1:8080',
+            'http://localhost:3001',
+            'http://127.0.0.1:3001',
+          ],
+    );
+
+    if (
+      !['GET', 'HEAD', 'OPTIONS'].includes(request.method) &&
+      ['cross-site', 'same-site'].includes(
+        String(request.headers['sec-fetch-site']),
+      )
+    ) {
+      return reply.code(403).send({
+        error: 'CROSS_ORIGIN_REQUEST',
+      });
+    }
 
     if (
       !['GET', 'HEAD', 'OPTIONS'].includes(request.method) &&
