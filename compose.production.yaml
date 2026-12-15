@@ -17,6 +17,9 @@ services:
       timeout: 5s
       retries: 15
 
+    networks:
+      - database
+
     mem_limit: 768m
 
   migrate:
@@ -26,6 +29,9 @@ services:
 
     environment:
       DATABASE_URL: postgresql://rewilding:${PRODUCTION_DB_PASSWORD}@postgres:5432/rewilding
+
+    networks:
+      - database
 
     command: ["npm", "run", "db:migrate"]
 
@@ -46,6 +52,7 @@ services:
       API_HOST: 0.0.0.0
       API_PORT: 3001
       DATABASE_URL: postgresql://rewilding:${PRODUCTION_DB_PASSWORD}@postgres:5432/rewilding
+      TRUSTED_PROXY: 172.30.91.10
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Public origin required}
 
     depends_on:
@@ -61,6 +68,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+    networks:
+      - database
+      - proxy
 
     mem_limit: 1536m
     cpus: 2.0
@@ -90,9 +101,21 @@ services:
       api:
         condition: service_healthy
 
+    networks:
+      proxy:
+        ipv4_address: 172.30.91.10
+
     mem_limit: 256m
 
 volumes:
   production_postgres:
   caddy_data:
   caddy_config:
+
+networks:
+  database:
+    internal: true
+  proxy:
+    ipam:
+      config:
+        - subnet: 172.30.91.0/24

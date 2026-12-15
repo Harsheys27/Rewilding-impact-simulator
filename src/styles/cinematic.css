@@ -336,3 +336,24 @@
     transform: none !important;
   }
 }
+
+/* Production motion accessibility safeguards */
+.landing-topography svg,
+.atlas-atmosphere,
+.atlas-contours {
+  animation-iteration-count: 1 !important;
+  animation-duration: 4s !important;
+}
+
+.route-enter {
+  animation-fill-mode: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-reveal,
+  .route-enter {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}

@@ -49,7 +49,15 @@ export function Reveal({
       setArmed(true);
     }
 
-    return () => observer.disconnect();
+    const fallback = window.setTimeout(() => {
+      setVisible(true);
+      observer.disconnect();
+    }, 4000);
+
+    return () => {
+      window.clearTimeout(fallback);
+      observer.disconnect();
+    };
   }, []);
 
   return (

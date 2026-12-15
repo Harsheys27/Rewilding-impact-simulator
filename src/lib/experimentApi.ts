@@ -39,7 +39,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(
+async function performRequest<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
@@ -70,6 +70,35 @@ async function request<T>(
   }
 
   return data as T;
+}
+
+let workspaceReady = false;
+let initializing: Promise<unknown> | null = null;
+
+async function request<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  if (workspaceReady) {
+    return performRequest<T>(path, options);
+  }
+
+  if (initializing) {
+    await initializing;
+    return request<T>(path, options);
+  }
+
+  const first = performRequest<T>(path, options);
+
+  initializing = first;
+
+  try {
+    const result = await first;
+    workspaceReady = true;
+    return result;
+  } finally {
+    initializing = null;
+  }
 }
 
 export function serializeSimulation(

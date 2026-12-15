@@ -10,6 +10,23 @@ import { JobManager } from './jobs/jobManager';
 import { executionRoutes } from './routes/execution';
 
 export function buildApp(logger = true, recoverJobs = false) {
+  if (process.env.NODE_ENV === 'production') {
+    const origin = process.env.PUBLIC_ORIGIN;
+
+    if (!origin) {
+      throw new Error('PUBLIC_ORIGIN is required.');
+    }
+
+    const parsed = new URL(origin);
+
+    if (
+      parsed.protocol !== 'https:' ||
+      parsed.origin !== origin
+    ) {
+      throw new Error('PUBLIC_ORIGIN must be an HTTPS origin.');
+    }
+  }
+
   const app = Fastify({
     logger: logger ? {
       redact: [
@@ -21,7 +38,10 @@ export function buildApp(logger = true, recoverJobs = false) {
     bodyLimit: 256 * 1024,
     requestTimeout: 15000,
     connectionTimeout: 10000,
-    trustProxy: false,
+    trustProxy:
+      process.env.NODE_ENV === 'production'
+        ? process.env.TRUSTED_PROXY || false
+        : false,
   });
 
   app.setErrorHandler((error, request, reply) => {
