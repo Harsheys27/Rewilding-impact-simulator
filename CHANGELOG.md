@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0-rc.1 — Release Candidate
+## 2.0.0 — Local Research Release
 
 ### Scientific Engine
 

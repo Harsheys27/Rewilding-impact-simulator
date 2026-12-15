@@ -6,7 +6,7 @@ Explore ecological restoration, species reintroduction,
 population dynamics and ecosystem uncertainty through
 reproducible scientific simulations.
 
-![Version](https://img.shields.io/badge/version-2.0.0--rc.1-16836b)
+![Version](https://img.shields.io/badge/version-2.0.0-16836b)
 ![Status](https://img.shields.io/badge/status-experimental-orange)
 ![CI](https://github.com/Harsheys27/Rewilding-impact-simulator/actions/workflows/ci.yml/badge.svg?branch=redevelopment-v2)
 
@@ -184,3 +184,9 @@ SRM Institute of Science and Technology
 Software engineering, computational modelling and
 technical infrastructure.
 
+
+## Release Status
+
+V2 is available for local execution. No public service is hosted.
+
+See [Release status](docs/release-status.md).
