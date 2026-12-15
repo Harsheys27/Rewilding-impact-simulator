@@ -1,0 +1,18 @@
+Make sure the Docker engine is running.
+2. Open your project in Terminal
+cd "$HOME/Desktop/REwilding Impact Simulator"
+
+3. Start the entire application
+docker compose --env-file .env.production \
+-f compose.production.yaml \
+-p rewilding-production up -d
+
+4. Open the website
+Rewilding Impact Simulator V2
+https://localhost:8443
+
+5. When you're done using it
+Stop the application to save RAM and battery:
+docker compose --env-file .env.production \
+-f compose.production.yaml \
+-p rewilding-production stop
