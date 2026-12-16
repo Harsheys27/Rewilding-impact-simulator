@@ -43,11 +43,14 @@ function Expedition({ region }: { region: Region }) {
     const target = hero.current;
     if (!el || !target) return;
     if (!animated) { el.pause(); return; }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) void el.play().catch(() => {}); else el.pause();
-    });
+    let visible = false;
+    const sync = () => {
+      if (visible && !document.hidden) void el.play().catch(() => {}); else el.pause();
+    };
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
     observer.observe(target);
-    return () => { observer.disconnect(); el.pause(); };
+    document.addEventListener("visibilitychange", sync);
+    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", sync); el.pause(); };
   }, [animated]);
   function selectLocation(next: Location) {
     if (next.id === location.id) return;
@@ -77,7 +80,7 @@ function Expedition({ region }: { region: Region }) {
     <header className="re-header"><Link to="/" className="re-brand"><img src="/logo.png" alt="Rewilding Impact Simulator" /></Link><span className="re-header-code">001-{code} / ECOSYSTEM ATLAS</span><button onClick={() => setPaused(p => !p)} disabled={!!reduced}>{reduced ? 'REDUCED MOTION' : paused ? 'ENABLE MOTION' : 'PAUSE MOTION'}</button><Link to="/#ecosystems">← ATLAS</Link></header>
     <section className="re-hero" ref={hero}>
       <img className="re-landscape" src={`${media}${region.id}.webp`} alt="" />
-      {films.has(region.id) && <video ref={video} className="re-landscape" src={`${media}${region.id}.mp4`} poster={`${media}${region.id}.webp`} muted loop playsInline preload="none" aria-hidden="true" />}
+      {animated && films.has(region.id) && <video ref={video} className="re-landscape" src={`${media}${region.id}.mp4`} poster={`${media}${region.id}.webp`} muted loop playsInline preload="none" aria-hidden="true" />}
       <div className="re-shade" />
       <div className="re-hero-content"><p className="re-kicker">+ FIELD ARCHIVE / {code} — {region.subtitle}</p><motion.h1 initial={animated ? { y: 45, opacity: 0 } : false} animate={{ y: 0, opacity: 1 }} transition={{ duration: animated ? .65 : 0 }}>{region.name}</motion.h1><p>{region.description}</p><a className="re-action" href="#field-sites">ENTER FIELD SITE ↓</a></div>
       <div className="re-hero-foot"><span>BIOME {code} / 06</span><span>REGIONAL FOOTAGE · ILLUSTRATIVE</span><span>{region.locations.length} STUDY LOCATIONS</span></div>

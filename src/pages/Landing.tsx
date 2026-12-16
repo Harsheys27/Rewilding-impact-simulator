@@ -123,11 +123,17 @@ function Film({
     const video = ref.current;
     if (!video) return;
 
-    if (visible && motion && !failed) {
+    if (visible && motion && !failed && requested && !document.hidden) {
       void video.play().catch(() => {});
     } else {
       video.pause();
     }
+    const syncVisibility = () => {
+      if (document.hidden) video.pause();
+      else if (visible && motion && !failed && requested) void video.play().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => document.removeEventListener("visibilitychange", syncVisibility);
   }, [visible, motion, failed, requested]);
 
   return (
