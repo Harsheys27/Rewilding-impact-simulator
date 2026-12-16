@@ -1,11 +1,13 @@
 import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 import "@/styles/cinematic.css";
+import "@/styles/interaction-polish.css";
+import { InteractionPolish } from "@/components/motion/InteractionPolish";
 
 const Landing = lazy(() => import("./pages/Landing"));
 const RegionExperience = lazy(() => import("./pages/RegionExperience"));
@@ -43,15 +45,11 @@ const PageLoader = () => (
   </div>
 );
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-
-      <BrowserRouter>
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
+const RouteContent = () => {
+  const { pathname } = useLocation();
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <Routes key={pathname}>
             <Route
               path="/"
               element={
@@ -77,8 +75,19 @@ const App = () => (
               }
             />
             <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+      </Routes>
+    </Suspense>
+  );
+};
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <Toaster />
+      <Sonner />
+      <BrowserRouter>
+        <InteractionPolish />
+        <RouteContent />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

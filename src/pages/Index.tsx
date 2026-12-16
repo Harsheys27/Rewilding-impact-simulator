@@ -261,6 +261,11 @@ const Index = () => {
                       className="lab-running panel flex flex-col items-center justify-center min-h-[400px]"
                     >
                       <div className="lab-scan" aria-hidden="true" />
+                      <div className="polish-execution" aria-hidden="true">
+                        <span>01 / SUBMIT CONFIGURATION</span>
+                        <span data-current={!execution.experiment || execution.experiment.status === 'draft'}>02 / REGISTER EXPERIMENT</span>
+                        <span data-current={execution.experiment?.status === 'queued' || execution.experiment?.status === 'running'}>03 / SERVER EXECUTION</span>
+                      </div>
                       <div className="w-16 h-16 rounded-full border-2 border-primary border-t-transparent motion-safe:animate-spin mb-4" />
 
                       <p className="text-primary font-display">
@@ -290,6 +295,7 @@ const Index = () => {
                   {/* Successful Simulation Results */}
                   {result && !isRunning && !simulationError && (
                     <>
+                      <div className="polish-result-banner" role="status">+ EXECUTION COMPLETE / RESULTS RECEIVED</div>
                       <div className="science-note">
                         Results are conditional on model assumptions
                         and the selected configuration. They are not

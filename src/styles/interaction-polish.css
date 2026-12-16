@@ -1,0 +1,19 @@
+/* Scoped interaction enhancements; no layout changes to existing pages. */
+.polish-execution { display:grid; gap:.5rem; width:min(90%, 340px); margin:0 auto 1.5rem; font: 11px/1.5 monospace; letter-spacing:.08em; }
+.polish-execution span { border-left:1px solid currentColor; padding:.4rem .7rem; opacity:.55; }
+.polish-execution span[data-current="true"] { color:#d4ff3f; opacity:1; }
+.polish-result-banner { border-left:2px solid #d4ff3f; padding:.7rem 1rem; font:11px/1.5 monospace; letter-spacing:.1em; color:#d4ff3f; }
+@media (prefers-reduced-motion:no-preference) {
+  .route-enter:has(.expedition-lab) { animation:polish-route .48s cubic-bezier(.22,1,.36,1); }
+  .polish-result-banner { animation:polish-result .55s ease-out; }
+  .polish-execution span[data-current="true"] { animation:polish-signal 1.4s ease-in-out infinite alternate; }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .rx-motion .rx-action, .re-animated .re-action { translate:var(--polish-x,0px) var(--polish-y,0px); transition:translate .22s ease-out; }
+  .rx-motion .rx-biome-image { overflow:hidden; }
+  .rx-motion .rx-biome-image img { translate:var(--polish-x,0px) var(--polish-y,0px); transition:translate .3s ease-out, scale .35s ease-out; }
+  .rx-motion .rx-biome[data-polish-active] .rx-biome-image img { scale:1.045; }
+}
+@keyframes polish-route { from { opacity:.5; clip-path:inset(0 0 12% 0); } to { opacity:1; clip-path:inset(0); } }
+@keyframes polish-result { from { opacity:0; clip-path:inset(0 100% 0 0); } to { opacity:1; clip-path:inset(0); } }
+@keyframes polish-signal { from { opacity:.65; } to { opacity:1; } }
