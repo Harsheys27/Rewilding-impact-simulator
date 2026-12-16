@@ -49,3 +49,7 @@ coverage/
 /raw/
 /public/media/expedition/*.mp4
 /public/media/expedition/*.webp
+
+# Python cache
+__pycache__/
+*.pyc
