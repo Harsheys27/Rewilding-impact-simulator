@@ -12,14 +12,17 @@ import { createSeededRandom } from '@/lib/random';
 interface Props {
   onRun: (config: SimulationConfig) => void;
   isRunning: boolean;
+  onDraftChange?: (draft: ExperimentDraft) => void;
 }
+
+export interface ExperimentDraft { location: string; species: SpeciesEntry[]; years: number; runs: number; climate: ClimateScenario; seed: string; }
 
 interface SpeciesEntry {
   name: string;
   population: number;
 }
 
-export function SimulationControls({ onRun, isRunning }: Props) {
+export function SimulationControls({ onRun, isRunning, onDraftChange }: Props) {
   const [searchParams] = useSearchParams();
 
   // Parse URL params for pre-loaded species
@@ -63,6 +66,8 @@ const isValidSeed =
   numericSeed <= 0xffffffff;
   const [useGeneticOptimization, setUseGeneticOptimization] = useState(false);
   const [addingSpecies, setAddingSpecies] = useState(false);
+
+  useEffect(() => { onDraftChange?.({ location, species: selectedSpecies, years, runs: monteCarloRuns, climate: climateScenario, seed }); }, [onDraftChange, location, selectedSpecies, years, monteCarloRuns, climateScenario, seed]);
 
   const availableSpecies = getAvailableSpecies().filter(s => !selectedSpecies.find(ss => ss.name === s));
 

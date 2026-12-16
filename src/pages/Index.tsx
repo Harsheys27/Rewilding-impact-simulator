@@ -1,11 +1,11 @@
 import '@/styles/workspace.css';
+import '@/styles/simulator-expedition.css';
 import { Link } from 'react-router-dom';
 import { useState, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import {
   Activity,
-  Zap,
   FlaskConical,
   BarChart3,
   Shield,
@@ -13,7 +13,9 @@ import {
   X,
 } from 'lucide-react';
 
-import { SimulationControls } from '@/components/SimulationControls';
+import { getLocationData, getSpeciesTraits } from '@/lib/dataPipeline';
+import { regions } from '@/lib/regionsData';
+import { SimulationControls, type ExperimentDraft } from '@/components/SimulationControls';
 import { PopulationChart } from '@/components/PopulationChart';
 import { FoodWebGraph } from '@/components/FoodWebGraph';
 import { EcosystemHealthPanel } from '@/components/EcosystemHealthPanel';
@@ -54,6 +56,8 @@ const Index = () => {
   const [result, setResult] =
     useState<SimulationResult | null>(null);
 
+  const [draft, setDraft] = useState<ExperimentDraft | null>(null);
+  const biome = regions.find(r => r.locations.some(l => l.name === draft?.location))?.id ?? (draft?.location === "Yellowstone, USA" ? "forest" : undefined);
   const execution = useExperiment<SimulationResult>();
   const { isRunning, run } = execution;
 
@@ -110,7 +114,7 @@ const Index = () => {
   ];
 
   return (
-    <div className="science-shell">
+    <div className="science-shell expedition-lab">
       {/* Header */}
       <header className="science-header">
         <div className="science-container py-4 flex flex-wrap items-center justify-between gap-4">
@@ -161,32 +165,6 @@ const Index = () => {
         </nav>
       </header>
 
-      <section className="science-intro">
-        <div className="science-container">
-          <p className="science-kicker mb-4">
-            Computational ecology / Research environment
-          </p>
-
-          <h2 className="science-title mb-4">
-            {activeTab === 'simulation' && 'Ecosystem modelling.'}
-            {activeTab === 'validation' && 'Scientific research.'}
-            {activeTab === 'history' && 'Experiment archive.'}
-            {activeTab === 'pipeline' && 'Evidence and provenance.'}
-          </h2>
-
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            {activeTab === 'simulation' &&
-              'Configure ecological scenarios, execute reproducible experiments and investigate simulated population dynamics.'}
-            {activeTab === 'validation' &&
-              'Evaluate historical reconstructions, calibration performance and parameter sensitivity.'}
-            {activeTab === 'history' &&
-              'Retrieve persistent scientific experiments, configurations, results and provenance.'}
-            {activeTab === 'pipeline' &&
-              'Explore documented observations, derived evidence and provisional model assumptions.'}
-          </p>
-        </div>
-      </section>
-
       <main className="science-container py-6">
         <AnimatePresence mode="wait">
           {/* Simulation Tab */}
@@ -199,9 +177,14 @@ const Index = () => {
               transition={{ duration: 0.2 }}
             >
               <div className="science-workspace">
+                <div className="lab-workspace-heading">
+                  <div><p className="science-kicker">003-00 / Computational ecology</p><h2>Experiment station</h2></div>
+                  <span className="lab-state" role="status">{isRunning ? 'EXECUTING' : simulationError ? 'REQUEST FAILED' : result ? 'RESULT AVAILABLE' : 'CONFIGURATION MODE'}</span>
+                </div>
                 {/* Left: Simulation Controls */}
                 <div className="science-controls">
                   <SimulationControls
+                    onDraftChange={setDraft}
                     onRun={handleRunSimulation}
                     isRunning={isRunning}
                   />
@@ -253,32 +236,29 @@ const Index = () => {
                     </div>
                   )}
 
-                  {/* Initial Empty State */}
-                  {!result &&
-                    !isRunning &&
-                    !simulationError && (
-                      <div className="panel grid-pattern flex flex-col items-center justify-center min-h-[400px] text-center">
-                        <Zap className="w-12 h-12 text-muted-foreground mb-4" />
-
-                        <h2 className="text-xl font-display text-foreground mb-2">
-                          Configure & Run Simulation
-                        </h2>
-
-                        <p className="text-muted-foreground max-w-md">
-                          Select species, location, and climate
-                          scenario, then click "Run Simulation"
-                          to explore simulated ecosystem outcomes.
-                        </p>
+                  {!result && !isRunning && draft && (
+                    <section className="lab-atlas" aria-label="Current experiment inputs">
+                      <div className="lab-site" style={biome ? { backgroundImage: `linear-gradient(0deg,#0a0c09 0%,transparent 90%),url('/media/expedition/${biome}.webp')` } : undefined}>
+                        <div className="lab-site-meta"><span>01 / STUDY SITE</span><span>SCENARIO INPUT</span></div>
+                        <div><p className="science-kicker">{biome ? 'Illustrative biome photography' : 'Model location'}</p><h2>{draft.location}</h2><p>{getLocationData(draft.location).habitat.join(' / ')}</p></div>
                       </div>
-                    )}
+                      <div className="lab-metrics"><div><small>BASE TEMPERATURE / ASSUMED</small><strong>{getLocationData(draft.location).baseTemp}°C</strong></div><div><small>HORIZON</small><strong>{draft.years}<em> yr</em></strong></div><div><small>MONTE CARLO</small><strong>{draft.runs}<em> runs</em></strong></div><div><small>SEED</small><strong>{draft.seed || '—'}</strong></div></div>
+                      <div className="lab-manifest"><div className="lab-manifest-head"><span>02 / POPULATION MANIFEST</span><span>{draft.species.length} SELECTED</span></div>
+                      {draft.species.map((sp,i) => { const traits = getSpeciesTraits(sp.name); return <div className="lab-specimen" key={`${sp.name}-${i}`}><span className="lab-specimen-index">{String(i+1).padStart(2,'0')}</span><div><strong>{sp.name}</strong><small>{traits?.type ?? 'Unsupported'}{traits ? ` / trophic level ${traits.trophicLevel}` : ''}</small></div><div className="lab-pop"><strong>{sp.population.toLocaleString()}</strong><small>INITIAL INPUT</small></div></div>; })}
+                      {!draft.species.length && <p className="p-4">Add species to configure an experiment.</p>}
+                      </div>
+                      <div className="lab-ready"><span>03 / EXECUTION</span><p>{simulationError ? 'Execution failed. Check the error above.' : 'Ready for configuration review. Run the experiment to generate population trajectories and uncertainty intervals.'}</p><small>Inputs are hypothetical, not observed census data. No results have been generated.</small></div>
+                    </section>
+                  )}
 
                   {/* Loading State */}
                   {isRunning && (
                     <div
                       role="status"
                       aria-live="polite"
-                      className="panel flex flex-col items-center justify-center min-h-[400px]"
+                      className="lab-running panel flex flex-col items-center justify-center min-h-[400px]"
                     >
+                      <div className="lab-scan" aria-hidden="true" />
                       <div className="w-16 h-16 rounded-full border-2 border-primary border-t-transparent motion-safe:animate-spin mb-4" />
 
                       <p className="text-primary font-display">
@@ -320,7 +300,7 @@ const Index = () => {
                       />
 
                       {/* Population and Uncertainty */}
-                      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 gap-4">
                         <PopulationChart result={result} />
 
                         <UncertaintyDisplay result={result} />
