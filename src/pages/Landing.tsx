@@ -243,7 +243,7 @@ function Landing() {
               ease: 'none',
               scrollTrigger: {
                 trigger: viewport,
-                start: 'top top',
+                start: 'top 64px',
                 end: () => `+=${distance()}`,
                 scrub: 0.7,
                 pin: true,
