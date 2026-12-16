@@ -1036,3 +1036,39 @@
     display: none !important;
   }
 }
+
+/* Expedition refinement: photographic specimens, accessible atlas controls. */
+.rx-header { height: 64px; background: #080908; }
+.rx-shell section[id] { scroll-margin-top: 64px; }
+.rx-atlas-console { position: relative; }
+.rx-atlas-selector { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); border-block:1px solid var(--rx-line); }
+.rx-atlas-selector button { text-align:left; padding:16px 12px; border-right:1px solid var(--rx-line); font: 12px var(--rx-mono); text-transform:uppercase; }
+.rx-atlas-selector small { display:block; margin-bottom:8px; opacity:.65; }
+.rx-atlas-selector button[aria-pressed=true] { background:var(--rx-accent); color:var(--rx-black); }
+.rx-atlas-progress { position:absolute; top:0; left:0; height:3px; background:var(--rx-accent); }
+.rx-atlas-controls { display:flex; justify-content:space-between; align-items:center; padding:18px 4vw; font:12px var(--rx-mono); border-bottom:1px solid var(--rx-line); }
+.rx-atlas-controls button { padding:10px; }
+.rx-atlas-controls button:disabled { opacity:.35; }
+.rx-motion .rx-atlas-console .rx-biome-image { animation:rx-atlas-reveal .85s cubic-bezier(.22,1,.36,1) both; }
+@keyframes rx-atlas-reveal { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+.rx-biome { min-height:72svh; }
+.rx-biome-title { font-size:clamp(52px,9vw,150px); line-height:.9; text-wrap:balance; }
+.rx-specimen { display:grid; grid-template-columns:minmax(0, 38fr) minmax(0,62fr); grid-template-rows:auto auto 1fr; gap:20px 4vw; padding:90px 4vw 40px; align-content:center; }
+.rx-specimen-code { grid-column:1; }
+.rx-specimen-name { position:relative; inset:auto; grid-column:1; grid-row:2; font-size:clamp(55px,8vw,135px); line-height:.85; max-width:100%; overflow-wrap:normal; z-index:2; }
+.rx-specimen-image { position:relative; inset:auto; grid-column:2; grid-row:1 / 4; width:100%; height:100%; min-height:0; object-fit:cover; }
+.rx-specimen-data { position:relative; inset:auto; grid-column:1; grid-row:3; align-self:end; padding:0; max-width:100%; }
+.rx-workflow-label { font:11px var(--rx-mono); margin-top:48px; }
+.rx-workflow-signal { height:38px; position:relative; border-bottom:1px dashed currentColor; margin-bottom:18px; overflow:hidden; }
+.rx-workflow-signal i { position:absolute; width:10px; height:10px; top:23px; left:0; background:#567000; }
+.rx-motion .rx-workflow-signal i { animation:rx-signal 3s linear infinite; }
+.rx-method-grid article:nth-child(2) i { animation-delay:.75s; }
+.rx-method-grid article:nth-child(3) i { animation-delay:1.5s; }
+.rx-method-grid article:nth-child(4) i { animation-delay:2.25s; }
+@keyframes rx-signal { from { transform:translateX(0); left:0; } to { left:100%; } }
+.rx-footer-brand { flex-basis:100%; }
+.rx-footer-brand strong { font:800 clamp(48px,10vw,150px)/.9 var(--rx-display); }
+.rx-footer-brand p { margin-top:16px; }
+.rx-footer nav { display:flex; flex-wrap:wrap; gap:18px; }
+@media(max-width:900px) { .rx-atlas-selector {grid-template-columns:repeat(3,minmax(0,1fr));} .rx-specimen {height:auto; min-height:0; grid-template-columns:1fr; grid-template-rows:auto auto auto auto; padding:32px 4vw;} .rx-specimen-name {font-size:clamp(48px,12vw,100px);} .rx-specimen-image {grid-column:1;grid-row:3;height:auto;max-height:55svh;object-fit:contain;} .rx-specimen-data {grid-row:4;} }
+@media(prefers-reduced-motion:reduce) { .rx-motion .rx-workflow-signal i,.rx-motion .rx-atlas-console .rx-biome-image {animation:none;} }

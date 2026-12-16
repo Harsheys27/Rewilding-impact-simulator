@@ -98,6 +98,8 @@ function Film({
   const ref = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(eager);
   const [failed, setFailed] = useState(false);
+  const [requested, setRequested] = useState(eager);
+  useEffect(() => { if (visible) setRequested(true); }, [visible]);
 
   useEffect(() => {
     const video = ref.current;
@@ -126,7 +128,7 @@ function Film({
     } else {
       video.pause();
     }
-  }, [visible, motion, failed]);
+  }, [visible, motion, failed, requested]);
 
   return (
     <div className="rx-film" aria-hidden="true">
@@ -140,7 +142,7 @@ function Film({
       {motion && !failed && (
         <video
           ref={ref}
-          src={visible ? `${MEDIA}${name}.mp4` : undefined}
+          src={requested ? `${MEDIA}${name}.mp4` : undefined}
           poster={`${MEDIA}${name}.webp`}
           muted
           loop
@@ -159,6 +161,23 @@ function Landing() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [preview, setPreview] = useState('hero');
+  const [activeChapter, setActiveChapter] = useState('000-00');
+  const [activeRegion, setActiveRegion] = useState(0);
+  useEffect(() => {
+    const update = () => {
+      const sections = [...chapters, { code: '005-00', href: '#field-station' }];
+      let code = '000-00';
+      for (const section of sections) {
+        const node = document.querySelector(section.href);
+        if (node && node.getBoundingClientRect().top <= window.innerHeight * .4) code = section.code;
+      }
+      setActiveChapter(code);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, []);
   const [motion, setMotion] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -271,40 +290,6 @@ function Landing() {
           });
         },
       );
-
-      gsap.utils
-        .toArray<HTMLElement>('.rx-biome')
-        .forEach((section) => {
-          gsap.fromTo(
-            section.querySelector('.rx-biome-image'),
-            { clipPath: 'inset(12% 0 12% 0)' },
-            {
-              clipPath: 'inset(0% 0 0% 0)',
-              ease: 'none',
-              scrollTrigger: {
-                trigger: section,
-                start: 'top 95%',
-                end: 'top 25%',
-                scrub: true,
-              },
-            },
-          );
-
-          gsap.fromTo(
-            section.querySelector('.rx-biome-title'),
-            { xPercent: -8 },
-            {
-              xPercent: 5,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: section,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-              },
-            },
-          );
-        });
 
       gsap.utils
         .toArray<HTMLElement>('[data-count]')
@@ -552,7 +537,7 @@ function Landing() {
         </Link>
 
         <span className="rx-header-coordinate">
-          FIELD ARCHIVE / 000-00
+          FIELD ARCHIVE / {activeChapter}
         </span>
 
         <div className="rx-header-actions">
@@ -748,8 +733,17 @@ function Landing() {
             </p>
           </div>
 
-          {regions.map((region, index) => (
+          <div className="rx-atlas-console">
+            <nav className="rx-atlas-selector" aria-label="Ecosystem selection">
+              {regions.map((region, index) => (
+                <button key={region.id} type="button" aria-pressed={activeRegion === index} onClick={() => setActiveRegion(index)}>
+                  <small>{String(index + 1).padStart(2, '0')}</small>{region.name}
+                </button>
+              ))}
+            </nav>
+            {regions.filter((_, index) => index === activeRegion).map((region) => (
             <article className="rx-biome" key={region.id}>
+              <div className="rx-atlas-progress" aria-hidden="true" style={{width: `${(activeRegion + 1) / regions.length * 100}%`}} />
               <div className="rx-biome-image">
                 <img
                   src={`${MEDIA}${region.id}.webp`}
@@ -762,7 +756,7 @@ function Landing() {
               <div className="rx-biome-shade" />
 
               <div className="rx-biome-top">
-                <span>001-0{index + 1} / ATLAS FILE</span>
+                <span>001-0{activeRegion + 1} / ATLAS FILE</span>
                 <span>+ / {region.locations.length} PROFILES</span>
               </div>
 
@@ -780,6 +774,12 @@ function Landing() {
               </div>
             </article>
           ))}
+          <div className="rx-atlas-controls">
+            <button type="button" disabled={activeRegion === 0} onClick={() => setActiveRegion(i => i - 1)}>← PREVIOUS</button>
+            <span aria-live="polite">{String(activeRegion + 1).padStart(2, '0')} / {String(regions.length).padStart(2, '0')}</span>
+            <button type="button" disabled={activeRegion === regions.length - 1} onClick={() => setActiveRegion(i => i + 1)}>NEXT →</button>
+          </div>
+          </div>
         </section>
 
         <section id="species" className="rx-species" tabIndex={-1}>
@@ -836,6 +836,7 @@ function Landing() {
 
           <h2 className="rx-display">QUESTION<br />EVERYTHING.</h2>
 
+          <div className="rx-workflow-label">RESEARCH WORKFLOW / CONCEPTUAL DIAGRAM</div>
           <div className="rx-method-grid">
             {[
               ['01', 'MODEL', 'Population dynamics and climate scenarios.'],
@@ -844,6 +845,7 @@ function Landing() {
               ['04', 'PRESERVE', 'Saved configurations, results and provenance.'],
             ].map(([number, title, description]) => (
               <article key={number}>
+                <div className="rx-workflow-signal" aria-hidden="true"><i /></div>
                 <div className="rx-draw-line" />
                 <span>{number} / +</span>
                 <h3>{title}</h3>
@@ -893,7 +895,7 @@ function Landing() {
           </p>
         </section>
 
-        <section className="rx-finale">
+        <section id="field-station" className="rx-finale">
           <Film name="forest" motion={motion} />
           <div className="rx-hero-shade" />
 
@@ -908,8 +910,8 @@ function Landing() {
       </main>
 
       <footer className="rx-footer">
-        <span>REWILDING IMPACT SIMULATOR</span>
-        <span>EXPERIMENTAL COMPUTATIONAL ECOLOGY</span>
+        <div className="rx-footer-brand"><strong>REWILDING.</strong><p>Experimental computational ecology. Explore hypotheses, not predictions.</p></div>
+        <nav aria-label="Footer navigation">{chapters.map(chapter => <a key={chapter.code} href={chapter.href}>{chapter.name}</a>)}</nav>
         <a href="https://github.com/Harsheys27/Rewilding-impact-simulator">
           SOURCE REPOSITORY ↗
         </a>
