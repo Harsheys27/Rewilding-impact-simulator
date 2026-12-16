@@ -357,3 +357,49 @@
     animation: none !important;
   }
 }
+
+
+/* Phase 04B — Route transitions */
+
+@keyframes expedition-route-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.75;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+@keyframes expedition-execution-scan {
+  from { background-position: 0 0; }
+  to { background-position: 0 160px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-enter:has(.re-shell) {
+    animation: expedition-route-reveal 0.65s
+      cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-fill-mode: none;
+  }
+
+  .lab-running {
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 39px,
+      rgba(212, 255, 63, 0.06) 40px
+    );
+    animation: expedition-execution-scan
+      4s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-enter,
+  .lab-running {
+    animation: none !important;
+    clip-path: none !important;
+  }
+}
