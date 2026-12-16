@@ -44,3 +44,16 @@ coverage/
 
 # Local GBIF source snapshots
 /data/raw/gbif/
+
+# Third-party cinematic media
+/raw/
+/public/media/expedition/*.mp4
+/public/media/expedition/*.webp
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Python cache
+__pycache__/
+*.pyc

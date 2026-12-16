@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
+.expedition-lab { --background: 80 5% 4%; --foreground: 48 18% 92%; --card: 80 4% 8%; --muted: 80 3% 13%; --muted-foreground: 48 6% 68%; --border: 60 4% 23%; --primary: 73 100% 62%; --primary-foreground: 80 5% 4%; --secondary: 80 4% 14%; --secondary-foreground: 48 18% 92%; --ring: 73 100% 62%; color:hsl(var(--foreground)); }
+.expedition-lab .science-header { background:#080908; }
+.expedition-lab .science-intro { position:relative; overflow:hidden; background:linear-gradient(90deg,#080908 20%,#080908a8),url('/media/expedition/forest.webp') center 45%/cover; padding-block:clamp(2rem,5vw,5rem); }
+.expedition-lab .science-title { font-family:'Barlow Condensed','Arial Narrow',sans-serif; font-size:clamp(3rem,9vw,9rem); line-height:.86; font-weight:800; text-transform:uppercase; letter-spacing:-.025em; }
+.expedition-lab .science-kicker,.expedition-lab .data-label,.lab-playback {font-family:'IBM Plex Mono',monospace;}
+.expedition-lab .science-tabs {gap:0;}
+.expedition-lab .science-tab {padding:1rem 1.5rem;border-right:1px solid hsl(var(--border));}
+.expedition-lab .science-tab[aria-pressed=true]{background:hsl(var(--primary)/.08);}
+.expedition-lab .panel {border-radius:0;}
+.expedition-lab .science-controls {border-top:3px solid hsl(var(--primary));}
+.expedition-lab .science-note {border-left:3px solid hsl(var(--primary));}
+.lab-standby,.lab-running {position:relative;overflow:hidden;isolation:isolate;}
+.lab-radar {position:relative;width:180px;height:180px;margin:0 auto 2rem;border:1px solid #d4ff3f55;border-radius:50%;background:linear-gradient(90deg,transparent 49.7%,#d4ff3f44 50%,transparent 50.3%),linear-gradient(transparent 49.7%,#d4ff3f44 50%,transparent 50.3%);overflow:hidden;}
+.lab-radar span {position:absolute;inset:15%;border:1px solid #d4ff3f33;border-radius:50%;}
+.lab-radar span:nth-child(2){inset:30%;}.lab-radar span:nth-child(3){inset:44%;}
+.lab-radar i {position:absolute;inset:0;background:conic-gradient(from 0deg,transparent 75%,#d4ff3f55);animation:lab-sweep 5s linear infinite;}
+.lab-scan {position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(transparent 45%,#d4ff3f22 50%,transparent 55%);animation:lab-scan 3s linear infinite;}
+@keyframes lab-sweep{to{transform:rotate(360deg)}}
+@keyframes lab-scan{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+.lab-playback {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;}
+.lab-playback button {border:1px solid hsl(var(--border));padding:8px 12px;color:hsl(var(--primary));}
+.lab-playback input {flex:1;min-width:100px;accent-color:#d4ff3f;}
+@media(max-width:700px){.expedition-lab .science-tab{padding:12px}.expedition-lab .science-title{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.lab-radar i,.lab-scan{animation:none}}
+/* Compact research instrument layout, scoped to simulator only. */
+.expedition-lab {background:#0b0d0b;min-height:100svh;}
+.expedition-lab .science-container {max-width:1920px;padding-inline:clamp(16px,2vw,32px);}
+.expedition-lab .science-header {position:sticky;top:0;z-index:30;background:#0b0d0b;}
+.expedition-lab .science-header > div {padding-block:10px;}
+.expedition-lab .science-tab {padding:12px 22px;}
+.expedition-lab .science-workspace {grid-template-columns:minmax(290px,340px) minmax(0,1fr);gap:16px;}
+.lab-workspace-heading {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #393d32;padding:0 0 16px;}
+.lab-workspace-heading h2 {font-family:'Barlow Condensed',sans-serif;font-size:clamp(32px,4vw,56px);font-weight:700;text-transform:uppercase;line-height:1;}
+.lab-state {font:10px 'IBM Plex Mono',monospace;color:#d4ff3f;border:1px solid #626b3e;padding:8px 12px;}
+.expedition-lab .science-controls {border-top:0;}
+.expedition-lab .science-controls > .panel {background:#151813;padding:18px;}
+.expedition-lab .science-controls > .panel > h2 {background:#d4ff3f;color:#10130b;padding:12px;margin:-18px -18px 18px;}
+.expedition-lab .science-controls > .panel > :not([hidden]) ~ :not([hidden]) {margin-top:16px;}
+.expedition-lab .science-controls input,.expedition-lab .science-controls button:not([role=switch]) {border-radius:0;}
+.expedition-lab .science-controls .rounded-md {border-radius:0;}
+.expedition-lab .science-controls button:last-child.bg-primary {min-height:46px;text-transform:uppercase;font-weight:700;}
+.lab-field {position:relative;isolation:isolate;overflow:hidden;min-height:clamp(390px,53vh,620px);display:flex;flex-direction:column;justify-content:space-between;border:1px solid #42483a;padding:22px;background:#141a12;}
+.lab-field-photo,.lab-field-grid {position:absolute;inset:0;z-index:-1;pointer-events:none;}
+.lab-field-photo {background:linear-gradient(90deg,#0b100de8,#0b100d65),linear-gradient(0deg,#0b100de8,transparent 60%),url('/media/expedition/forest.webp') center/cover;}
+.lab-field-grid {background-image:linear-gradient(#d4ff3f0b 1px,transparent 1px),linear-gradient(90deg,#d4ff3f0b 1px,transparent 1px);background-size:48px 48px;}
+.lab-field-top,.lab-field-bottom {display:flex;justify-content:space-between;gap:12px;font:10px 'IBM Plex Mono',monospace;color:#d4ff3f;letter-spacing:.1em;}
+.lab-field-center {padding:24px 0;max-width:620px;}
+.lab-field-center .lab-radar {margin:0 0 24px;width:124px;height:124px;}
+.lab-field-center h2 {font:800 clamp(42px,6vw,92px)/.9 'Barlow Condensed',sans-serif;margin:10px 0 16px;color:#efeee7;}
+.lab-field-center > p:last-child {max-width:440px;font-size:14px;color:#e0e3d7;line-height:1.6;}
+.lab-protocol {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #393d32;}
+.lab-protocol > div {padding:20px;border-right:1px solid #393d32;}
+.lab-protocol > div:last-child {border-right:0;}
+.lab-protocol small {display:block;font:10px 'IBM Plex Mono',monospace;color:#d4ff3f;margin-bottom:10px;}
+.lab-protocol strong {display:block;font:700 25px 'Barlow Condensed',sans-serif;text-transform:uppercase;}
+.lab-protocol p {font-size:12px;color:#b4b8ad;margin-top:6px;}
+@media(max-width:1023px){.expedition-lab .science-workspace{grid-template-columns:minmax(0,1fr)}.expedition-lab .science-header{position:relative}}
+@media(max-width:600px){.lab-protocol{grid-template-columns:1fr}.lab-protocol > div{border-right:0;border-bottom:1px solid #393d32}.lab-workspace-heading{align-items:flex-start;flex-direction:column}.lab-field{padding:16px}.lab-field-top,.lab-field-bottom{font-size:9px}}
+/* Field notebook: live configuration, not decorative instrumentation. */
+.expedition-lab .science-workspace{grid-template-columns:minmax(280px,320px) minmax(0,1fr);gap:24px}.expedition-lab .science-controls>.panel{background:#10120e;border:1px solid #34382e;padding:20px}.expedition-lab .science-controls>.panel>h2{background:transparent;color:#d4ff3f;border-bottom:1px solid #34382e;margin:-20px -20px 16px;padding:16px 20px}.expedition-lab .science-controls .bg-secondary{background:#191c16}.lab-atlas{border:1px solid #3c4235;min-width:0}.lab-site{min-height:240px;display:flex;flex-direction:column;justify-content:space-between;padding:24px;background-color:#181e13;background-size:cover;background-position:center;animation:lab-site-in .5s ease-out}.lab-site-meta,.lab-manifest-head{display:flex;justify-content:space-between;gap:12px;font:11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#d4ff3f}.lab-site h2{font:800 clamp(38px,5vw,78px)/.95 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:12px 0}.lab-site p{font-size:13px}.lab-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#efeee7;color:#141710}.lab-metrics>div{padding:18px;border-right:1px solid #b9bcb0;min-width:0}.lab-metrics small,.lab-specimen small,.lab-ready small{display:block;font:10px 'IBM Plex Mono',monospace;overflow-wrap:anywhere}.lab-metrics strong{display:block;font:700 clamp(25px,3vw,48px)/1.1 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}.lab-metrics em{font:12px 'IBM Plex Mono',monospace}.lab-manifest-head{padding:16px 20px;border-bottom:1px solid #34382e}.lab-specimen{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(90px,auto);align-items:center;gap:16px;padding:18px 20px;border-bottom:1px solid #34382e;transition:background .2s}.lab-specimen:hover{background:#20271a}.lab-specimen-index{font:12px 'IBM Plex Mono',monospace;color:#d4ff3f}.lab-specimen strong{font:700 28px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;overflow-wrap:anywhere}.lab-specimen small{color:#b3b7a9;margin-top:5px}.lab-pop{text-align:right}.lab-ready{padding:20px;background:#171b13}.lab-ready>span{font:11px 'IBM Plex Mono',monospace;color:#d4ff3f}.lab-ready p{margin:8px 0;font-size:14px}.lab-ready small{color:#b3b7a9}@keyframes lab-site-in{from{opacity:.5}to{opacity:1}}@media(max-width:1023px){.expedition-lab .science-workspace{grid-template-columns:1fr}}@media(max-width:600px){.lab-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-site{padding:16px}.lab-specimen{gap:8px;padding:14px 10px}.lab-specimen strong{font-size:22px}}@media(prefers-reduced-motion:reduce){.lab-site{animation:none}.lab-specimen{transition:none}}
+
+/* Narrow-screen safeguards; desktop composition unchanged. */
+@media(max-width:600px){
+ .expedition-lab .science-workspace{grid-template-columns:minmax(0,1fr)}
+ .lab-workspace-heading,.lab-site-meta,.lab-manifest-head{flex-wrap:wrap}
+ .lab-specimen{grid-template-columns:24px minmax(0,1fr) minmax(0,auto)}
+ .lab-pop{max-width:110px;overflow-wrap:anywhere}
+ .lab-playback{flex-wrap:wrap}
+ .lab-playback input{min-width:0;max-width:100%}
+ .expedition-lab .science-tabs{gap:16px}
+}

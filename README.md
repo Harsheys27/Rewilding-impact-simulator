@@ -6,9 +6,9 @@ Explore ecological restoration, species reintroduction,
 population dynamics and ecosystem uncertainty through
 reproducible scientific simulations.
 
-![Version](https://img.shields.io/badge/version-2.0.0-16836b)
+![Version](https://img.shields.io/badge/version-2.1.0-16836b)
 ![Status](https://img.shields.io/badge/status-experimental-orange)
-![CI](https://github.com/Harsheys27/Rewilding-impact-simulator/actions/workflows/ci.yml/badge.svg?branch=redevelopment-v2)
+![CI](https://github.com/Harsheys27/Rewilding-impact-simulator/actions/workflows/ci.yml/badge.svg?branch=main)
 
 ## Overview
 
@@ -21,6 +21,16 @@ The platform is designed for exploratory research,
 ecological education and conservation scenario analysis.
 
 No account or registration is required.
+
+## Cinematic Expedition — V2.1.0
+
+The cinematic frontend introduces a wildlife-led landing page, interactive
+biome atlas, species archive, GPU-powered location transitions and an
+interactive scientific field notebook. Population playback and ecological
+networks use simulation results rather than fabricated data.
+
+The scientific engine, API and database are unchanged by this frontend release.
+Motion controls and responsive layouts support reduced-motion preferences.
 
 ## Capabilities
 
@@ -89,7 +99,8 @@ See [Scientific evaluation](docs/science/scientific-evaluation.md).
 |---|---|
 | Frontend | React, TypeScript, Vite |
 | Styling | Tailwind CSS |
-| Visualisation | Recharts |
+| Visualisation | Recharts, Three.js |
+| Motion | GSAP, Lenis, Framer Motion |
 | Backend | Fastify, Node.js |
 | Database | PostgreSQL 17 |
 | ORM | Drizzle |
@@ -110,7 +121,6 @@ Clone the repository:
 
     git clone https://github.com/Harsheys27/Rewilding-impact-simulator.git
     cd Rewilding-impact-simulator
-    git checkout redevelopment-v2
     npm ci
 
 Configure the development environment using .env.example.
@@ -139,8 +149,14 @@ Open http://127.0.0.1:8080.
     npm run build
     npm audit --omit=dev
 
-The December 2026 redevelopment checkpoint passed
-678 automated tests, including 30 backend integration tests.
+The December 2026 cinematic release candidate passed 678 automated tests
+(648 frontend and 30 backend), with no vulnerabilities reported by the
+production dependency audit. Manual integration (10 checks) and responsive /
+reduced-motion verification (7 checks) were reported successful by the developer.
+
+Known engineering limitations: four moderate development dependency audit
+findings and a 532.40 kB minified particle-transition chunk (132.19 kB gzip).
+These measurements describe the tested release candidate, not every device.
 
 ## Production Deployment
 
@@ -185,8 +201,18 @@ Software engineering, computational modelling and
 technical infrastructure.
 
 
+## Media assets
+
+Third-party media retain their respective licenses and are excluded from the
+software license. See [media provenance](public/media/expedition/CREDITS.txt).
+The local media files are not included in this documentation patch. A fresh
+checkout requires the corresponding assets before the cinematic experience can
+be reproduced. Verify source identity and redistribution permissions before
+publishing or bundling media.
+
 ## Release Status
 
-V2 is available for local execution. No public service is hosted.
+V2.1.0 is prepared for local execution, pending final media clearance and
+release verification. No public service is hosted.
 
 See [Release status](docs/release-status.md).

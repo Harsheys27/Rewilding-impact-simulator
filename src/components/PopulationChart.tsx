@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import type { SimulationResult } from '@/lib/types';
 
@@ -12,18 +13,35 @@ const COLORS = [
   'hsl(330, 70%, 55%)',
 ];
 
-export function PopulationChart({ result }: { result: SimulationResult }) {
+export function PopulationChart({ result, onStepChange }: { result: SimulationResult; onStepChange?: (index: number) => void }) {
+  const [cursor, setCursor] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const last = Math.max(0, result.steps.length - 1);
+  const index = Math.min(cursor ?? last, last);
+  useEffect(() => {
+    if (!playing || index >= last) return;
+    const timer = window.setTimeout(() => setCursor(index + 1), 240);
+    return () => window.clearTimeout(timer);
+  }, [playing, index, last]);
+  useEffect(() => { onStepChange?.(index); }, [index, onStepChange]);
   const speciesNames = Object.keys(result.steps[0]?.populations ?? {});
 
-  const data = result.steps.map(step => ({
+  const data = result.steps.map((step, i) => ({
     year: step.year,
-    ...step.populations,
+    ...(i <= index ? step.populations : {}),
   }));
 
   return (
     <div className="panel">
       <h3 className="data-label mb-3">Population Dynamics Over Time</h3>
-      <ResponsiveContainer width="100%" height={300}>
+      <div className="lab-playback">
+        <button type="button" onClick={() => { if (playing && index < last) { setPlaying(false); } else { setCursor(index >= last ? 0 : index); setPlaying(true); } }}>{playing && index < last ? 'Pause' : 'Play'}</button>
+        <input aria-label="Population playback year" type="range" min={0} max={last} value={index} onChange={e => { setPlaying(false); setCursor(Number(e.target.value)); }} />
+        <span>Year {result.steps[index]?.year ?? '—'}</span>
+        <button type="button" onClick={() => { setPlaying(false); setCursor(null); }}>Full result</button>
+      </div>
+      <p className="text-xs text-muted-foreground mb-3">Playback of recorded simulation steps; not a new experiment.</p>
+      <ResponsiveContainer width="100%" height={340}>
         <LineChart data={data}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 18%, 18%)" />
           <XAxis dataKey="year" stroke="hsl(215, 15%, 55%)" tick={{ fontSize: 11 }} label={{ value: 'Year', position: 'insideBottom', offset: -3, fill: 'hsl(215, 15%, 55%)' }} />
@@ -44,6 +62,7 @@ export function PopulationChart({ result }: { result: SimulationResult }) {
               dataKey={name}
               stroke={COLORS[i % COLORS.length]}
               strokeWidth={2}
+              isAnimationActive={false}
               dot={false}
               activeDot={{ r: 4 }}
             />

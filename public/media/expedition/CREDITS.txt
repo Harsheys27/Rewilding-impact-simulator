@@ -1,0 +1,27 @@
+MEDIA PROVENANCE — SOURCE LINKS RECOVERED, VERIFICATION PENDING
+
+The following source mappings were supplied by the developer's original media
+preparation script. Local file identity, creator metadata and redistribution
+permissions have not been independently confirmed. Do not publish unverified assets.
+
+Filename | Reported creator | Reported license | Original source
+hero.mp4 / hero.webp | Nicky Pe | Pexels License | https://www.pexels.com/video/video-of-a-wolf-in-jungle-8138139/
+wolf.mp4 | Nicky Pe | Pexels License | https://www.pexels.com/video/wolf-looking-around-10727436/
+forest.mp4 / forest.webp | Creator pending | Pexels License | https://www.pexels.com/video/thick-fog-covering-a-dense-forest-4287973/
+desert.mp4 / desert.webp | Engin Akyurt | Pexels License | https://www.pexels.com/video/sand-dunes-in-the-desert-in-the-wind-26745835/
+arctic.mp4 / arctic.webp | Mikhail Nilov | Pexels License | https://www.pexels.com/video/view-of-giant-glaciers-at-greenland-8318417/
+rainforest.webp | Elif Ilkel | Pexels License | https://www.pexels.com/photo/aerial-shot-of-a-dense-green-forest-7867865/
+island.webp | Katie Cerami | Pexels License | https://www.pexels.com/photo/island-on-sea-11807178/
+coastal.webp | Creator pending | Pexels License | https://www.pexels.com/photo/1998438
+wolf.webp | Gary Kramer, USFWS | Public domain claimed; CC BY 2.0 also previously reported, verify | https://commons.wikimedia.org/wiki/File:Gray_wolf_(5584759091).jpg
+bison.webp | Jack Dykinga, USDA ARS | Public domain claimed | https://commons.wikimedia.org/wiki/File:American_bison_k5680-1.jpg
+fox.webp | Creator pending | CC0 claimed, verification pending | https://commons.wikimedia.org/wiki/File:Vulpes_lagopus_in_Iceland_(cropped_2).jpg
+
+Modifications: videos trimmed, resized and muted; posters extracted from videos;
+photos resized and converted to WebP; animal backgrounds removed. Bison, coastal
+and rainforest images subsequently re-encoded at WebP quality 80.
+
+Third-party media retain their respective licenses and are excluded from the
+project software license.
+Pexels License: https://www.pexels.com/license/
+CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
