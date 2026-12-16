@@ -1,5 +1,6 @@
 import '@/styles/region-expedition.css';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+const ParticleTransition = lazy(() => import('@/components/motion/ParticleTransition'));
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -25,6 +26,7 @@ function Expedition({ region }: { region: Region }) {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
   const [paused, setPaused] = useState(false);
+  const [transitionSequence, setTransitionSequence] = useState(0);
   const animated = !reduced && !paused;
   const [location, setLocation] = useState(region.locations[0]);
   const [entries, setEntries] = useState<Entry[]>(() => initialEntries(region.locations[0]));
@@ -54,6 +56,7 @@ function Expedition({ region }: { region: Region }) {
   }, [animated]);
   function selectLocation(next: Location) {
     if (next.id === location.id) return;
+    setTransitionSequence(n => n + 1);
     setDetail(null); setLocation(next); setEntries(initialEntries(next));
   }
   function toggle(s: Specimen) {
@@ -87,7 +90,9 @@ function Expedition({ region }: { region: Region }) {
     </section>
     <main>
       <section id="field-sites" className="re-sites"><div className="re-kicker">001 / SELECT STUDY LOCATION</div><h2>Field sites.</h2><div className="re-site-tabs" aria-label="Study locations">{region.locations.map((loc,i) => <button key={loc.id} aria-pressed={loc.id === location.id} onClick={() => selectLocation(loc)}><span>{String(i+1).padStart(2,'0')}</span>{loc.name}<span>↗</span></button>)}</div>
-      <motion.div key={location.id} className="re-site-detail" initial={animated ? { clipPath: 'inset(0 100% 0 0)' } : false} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ duration: animated ? .5 : 0 }}><div><p className="re-kicker">ACTIVE FIELD SITE / {supported ? 'ENGINE SUPPORTED' : 'EDUCATIONAL ONLY'}</p><h3>{location.name}</h3><p>{location.habitat.join(' / ')}</p></div><div className="re-temp"><strong>{location.baseTemp}°C</strong><span>SCENARIO BASE TEMPERATURE</span></div></motion.div></section>
+      <div style={{ position: 'relative' }}>
+      {animated && transitionSequence > 0 && <Suspense fallback={null}><ParticleTransition image={`${media}${region.id}.webp`} sequence={transitionSequence} enabled={animated} /></Suspense>}
+      <motion.div key={location.id} className="re-site-detail" initial={animated ? { clipPath: 'inset(0 100% 0 0)' } : false} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ duration: animated ? .5 : 0 }}><div><p className="re-kicker">ACTIVE FIELD SITE / {supported ? 'ENGINE SUPPORTED' : 'EDUCATIONAL ONLY'}</p><h3>{location.name}</h3><p>{location.habitat.join(' / ')}</p></div><div className="re-temp"><strong>{location.baseTemp}°C</strong><span>SCENARIO BASE TEMPERATURE</span></div></motion.div></div></section>
       <section className="re-archive"><p className="re-kicker">002 / LIVING REGISTRY</p><h2>Life on record.</h2><p className="re-intro">Explore the educational species registry. Select specimens to assemble your experiment.</p><div className="re-grid">{location.existingSpecies.map(specimen)}</div></section>
       <section className="re-archive re-candidates"><p className="re-kicker">003 / HYPOTHETICAL SCENARIOS</p><h2>What could return?</h2><p className="re-intro">Hypothetical reintroduction candidates. Registry classifications and viability estimates are provisional, not verified conservation assessments or release recommendations.</p><div className="re-grid">{location.extinctSpecies.map(specimen)}</div></section>
       <section className="re-experiment" id="experiment"><p className="re-kicker">004 / EXPERIMENT MANIFEST</p><h2>Assemble the future.</h2><p>{entries.length} species selected · {entries.filter(e => e.isExtinct).length} hypothetical additions</p><p className="re-notice">Regional species and population values are educational scenario inputs, not verified population censuses.</p>{!supported && <p className="re-notice">This location is not currently supported by the scientific engine.</p>}{unsupported.length > 0 && <p className="re-notice">Remove unsupported species before running: {unsupported.map(e => e.name).join(', ')}.</p>}
