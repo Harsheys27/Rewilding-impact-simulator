@@ -1,481 +1,922 @@
-import { Reveal } from '@/components/motion/Reveal';
+
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import * as Dialog from '@radix-ui/react-dialog';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 
-import {
-  ArrowUpRight,
-  ArrowDown,
-  Activity,
-  Database,
-  FlaskConical,
-  Layers,
-} from 'lucide-react';
-
-import { RegionCard } from '@/components/RegionCard';
 import { regions } from '@/lib/regionsData';
-
 import '@/styles/landing.css';
 
-const features = [
+gsap.registerPlugin(ScrollTrigger);
+
+const MEDIA = '/media/expedition/';
+
+const chapters = [
+  { code: '000-00', name: 'Home', href: '#home', media: 'hero' },
+  { code: '001-00', name: 'Atlas', href: '#ecosystems', media: 'desert' },
+  { code: '002-00', name: 'Species', href: '#species', media: 'wolf' },
+  { code: '003-00', name: 'Methodology', href: '#methodology', media: 'forest' },
+  { code: '004-00', name: 'Evidence', href: '#evidence', media: 'arctic' },
+];
+
+const specimens = [
   {
-    number: '01',
-    icon: Activity,
-    title: 'Model ecological dynamics.',
+    name: 'Gray Wolf',
+    latin: 'Canis lupus',
+    file: 'wolf',
+    region: 'arctic',
+    type: 'Predator',
     description:
-      'Explore population change, species interactions and climate scenarios through reproducible Monte Carlo simulations.',
+      'Explore predator–prey interactions through population modelling and historical Yellowstone research.',
   },
   {
-    number: '02',
-    icon: Database,
-    title: 'Ground experiments in evidence.',
+    name: 'American Bison',
+    latin: 'Bison bison',
+    file: 'bison',
+    region: 'arctic',
+    type: 'Herbivore',
     description:
-      'Investigate historical wildlife observations, climate records and biodiversity occurrence evidence.',
+      'Investigate the ecological role of large herbivores within interconnected living systems.',
   },
   {
-    number: '03',
-    icon: FlaskConical,
-    title: 'Question the model.',
+    name: 'Arctic Fox',
+    latin: 'Vulpes lagopus',
+    file: 'fox',
+    region: 'arctic',
+    type: 'Omnivore',
     description:
-      'Compare historical reconstructions, calibration outcomes, uncertainty intervals and parameter sensitivity.',
-  },
-  {
-    number: '04',
-    icon: Layers,
-    title: 'Preserve your experiments.',
-    description:
-      'Execute scientific workloads on the server and retrieve saved configurations, results and provenance.',
+      'Discover a cold-adapted species and the environmental pressures shaping its habitat.',
   },
 ];
 
-function Topography() {
+const sources = [
+  {
+    name: 'National Park Service',
+    detail: 'Historical wildlife observations',
+    url: 'https://www.nps.gov/yell/',
+  },
+  {
+    name: 'NASA POWER',
+    detail: 'Historical climate estimates',
+    url: 'https://power.larc.nasa.gov/',
+  },
+  {
+    name: 'GBIF',
+    detail: 'Taxonomy and occurrence evidence',
+    url: 'https://www.gbif.org/',
+  },
+];
+
+function ChapterLabel({
+  code,
+  children,
+}: {
+  code: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="landing-topography" aria-hidden="true">
-      <svg viewBox="0 0 1000 1000" fill="none">
-        {Array.from({ length: 32 }, (_, index) => {
-          const radius = 70 + index * 15;
-
-          const points = Array.from(
-            { length: 121 },
-            (_, step) => {
-              const angle = (step / 120) * Math.PI * 2;
-
-              const variation =
-                1 +
-                0.12 * Math.sin(angle * 3 + 0.7) +
-                0.08 * Math.cos(angle * 5) +
-                0.04 * Math.sin(angle * 9);
-
-              const x =
-                500 +
-                Math.cos(angle) * radius * variation;
-
-              const y =
-                500 +
-                Math.sin(angle) * radius * variation * 0.85;
-
-              return `${x.toFixed(2)},${y.toFixed(2)}`;
-            },
-          ).join(' ');
-
-          return (
-            <polygon
-              key={index}
-              points={points}
-              stroke="hsl(var(--primary))"
-              strokeWidth="0.8"
-              opacity={0.35 + index * 0.012}
-            />
-          );
-        })}
-      </svg>
+    <div className="rx-chapter">
+      <span>{code}</span>
+      <span className="rx-cross">+</span>
+      <span>{children}</span>
+      <span className="rx-chapter-rule" />
     </div>
   );
 }
 
-const Landing = () => {
-  return (
-    <div className="landing-shell min-h-screen bg-background">
+function Film({
+  name,
+  eager = false,
+  motion = true,
+}: {
+  name: string;
+  eager?: boolean;
+  motion?: boolean;
+}) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [visible, setVisible] = useState(eager);
+  const [failed, setFailed] = useState(false);
 
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-4"
-      >
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || !motion || failed) return;
+
+    if (!('IntersectionObserver' in window)) {
+      setVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [motion, failed]);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+
+    if (visible && motion && !failed) {
+      void video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [visible, motion, failed]);
+
+  return (
+    <div className="rx-film" aria-hidden="true">
+      <img
+        src={`${MEDIA}${name}.webp`}
+        alt=""
+        loading={eager ? 'eager' : 'lazy'}
+        className="rx-film-poster"
+      />
+
+      {motion && !failed && (
+        <video
+          ref={ref}
+          src={visible ? `${MEDIA}${name}.mp4` : undefined}
+          poster={`${MEDIA}${name}.webp`}
+          muted
+          loop
+          playsInline
+          preload={eager ? 'metadata' : 'none'}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  );
+}
+
+function Landing() {
+  const root = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [preview, setPreview] = useState('hero');
+  const [motion, setMotion] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
+  const [loading, setLoading] = useState(motion);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+
+    const query = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    );
+
+    const update = () => {
+      if (query.matches) {
+        setMotion(false);
+        setLoading(false);
+      }
+    };
+
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (!root.current || !motion) return;
+
+    const element = root.current;
+    const lenis = new Lenis({
+      duration: 1.1,
+      smoothWheel: true,
+      syncTouch: false,
+    });
+
+    lenisRef.current = lenis;
+
+    const tick = (time: number) => lenis.raf(time * 1000);
+
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(tick);
+
+    const context = gsap.context(() => {
+      const media = gsap.matchMedia();
+
+      media.add(
+        '(min-width: 901px) and (prefers-reduced-motion: no-preference)',
+        () => {
+          const track =
+            element.querySelector<HTMLElement>('.rx-specimen-track');
+
+          const viewport =
+            element.querySelector<HTMLElement>('.rx-specimen-viewport');
+
+          if (track && viewport) {
+            const distance = () =>
+              Math.max(0, track.scrollWidth - viewport.clientWidth);
+
+            gsap.to(track, {
+              x: () => -distance(),
+              ease: 'none',
+              scrollTrigger: {
+                trigger: viewport,
+                start: 'top top',
+                end: () => `+=${distance()}`,
+                scrub: 0.7,
+                pin: true,
+                invalidateOnRefresh: true,
+              },
+            });
+          }
+
+          gsap.to('.rx-hero-title', {
+            scale: 4,
+            opacity: 0,
+            transformOrigin: '50% 65%',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.rx-hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+
+          gsap.to('.rx-hero .rx-film', {
+            yPercent: 22,
+            scale: 1.15,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.rx-hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+
+          gsap.to('.rx-stat-content', {
+            y: -60,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.rx-statistics',
+              start: 'top top',
+              end: '+=70%',
+              pin: true,
+              scrub: true,
+            },
+          });
+        },
+      );
+
+      gsap.utils
+        .toArray<HTMLElement>('.rx-biome')
+        .forEach((section) => {
+          gsap.fromTo(
+            section.querySelector('.rx-biome-image'),
+            { clipPath: 'inset(12% 0 12% 0)' },
+            {
+              clipPath: 'inset(0% 0 0% 0)',
+              ease: 'none',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top 95%',
+                end: 'top 25%',
+                scrub: true,
+              },
+            },
+          );
+
+          gsap.fromTo(
+            section.querySelector('.rx-biome-title'),
+            { xPercent: -8 },
+            {
+              xPercent: 5,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
+            },
+          );
+        });
+
+      gsap.utils
+        .toArray<HTMLElement>('[data-count]')
+        .forEach((node) => {
+          const target = Number(node.dataset.count);
+          const counter = { value: 0 };
+
+          gsap.to(counter, {
+            value: target,
+            duration: 1.8,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: node,
+              start: 'top 85%',
+              once: true,
+            },
+            onUpdate: () => {
+              node.textContent = String(
+                Math.round(counter.value),
+              ).padStart(2, '0');
+            },
+          });
+        });
+
+      gsap.utils
+        .toArray<HTMLElement>('.rx-draw-line')
+        .forEach((line) => {
+          gsap.fromTo(
+            line,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              transformOrigin: 'left',
+              scrollTrigger: {
+                trigger: line,
+                start: 'top 90%',
+                end: 'top 40%',
+                scrub: true,
+              },
+            },
+          );
+        });
+
+      return () => media.revert();
+    }, element);
+
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refresh);
+    void document.fonts?.ready.then(() => {
+      if (root.current === element) refresh();
+    });
+
+    return () => {
+      window.removeEventListener('load', refresh);
+      context.revert();
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [motion]);
+
+  useEffect(() => {
+    if (!loading || !motion || !root.current) return;
+
+    const element = root.current;
+    const counter = { value: 0 };
+
+    const context = gsap.context(() => {
+      const timeline = gsap.timeline({
+        onComplete: () => setLoading(false),
+      });
+
+      timeline
+        .to(counter, {
+          value: 100,
+          duration: 1.25,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            const node = element.querySelector('.rx-loader-count');
+            if (node) {
+              node.textContent = String(
+                Math.round(counter.value),
+              ).padStart(2, '0');
+            }
+          },
+        })
+        .to('.rx-loader-information', {
+          opacity: 0,
+          duration: 0.2,
+        })
+        .to(
+          '.rx-loader-left',
+          { xPercent: -101, duration: 0.8, ease: 'power4.inOut' },
+          'split',
+        )
+        .to(
+          '.rx-loader-right',
+          { xPercent: 101, duration: 0.8, ease: 'power4.inOut' },
+          'split',
+        )
+        .fromTo(
+          '.rx-letter',
+          { yPercent: 110, rotate: 8 },
+          {
+            yPercent: 0,
+            rotate: 0,
+            stagger: 0.035,
+            duration: 0.85,
+            ease: 'power4.out',
+          },
+          'split+=0.25',
+        );
+    }, element);
+
+    const fallback = window.setTimeout(
+      () => setLoading(false),
+      4500,
+    );
+
+    return () => {
+      window.clearTimeout(fallback);
+      context.revert();
+    };
+  }, [loading, motion]);
+
+  useEffect(() => {
+    if (menuOpen || loading) {
+      lenisRef.current?.stop();
+    } else {
+      lenisRef.current?.start();
+    }
+  }, [menuOpen, loading, motion]);
+
+  useEffect(() => {
+    if (!motion || !root.current) return;
+
+    if (
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) return;
+
+    const element = root.current;
+    const cursor =
+      element.querySelector<HTMLElement>('.rx-cursor');
+
+    if (!cursor) return;
+
+    const moveX = gsap.quickTo(cursor, 'x', {
+      duration: 0.18,
+      ease: 'power3.out',
+    });
+
+    const moveY = gsap.quickTo(cursor, 'y', {
+      duration: 0.18,
+      ease: 'power3.out',
+    });
+
+    const move = (event: PointerEvent) => {
+      moveX(event.clientX);
+      moveY(event.clientY);
+      cursor.style.opacity = '1';
+
+      const target = event.target as HTMLElement;
+      cursor.classList.toggle(
+        'rx-cursor-active',
+        Boolean(target.closest('a, button')),
+      );
+    };
+
+    const leave = () => {
+      cursor.style.opacity = '0';
+    };
+
+    element.addEventListener('pointermove', move);
+    element.addEventListener('pointerleave', leave);
+
+    return () => {
+      element.removeEventListener('pointermove', move);
+      element.removeEventListener('pointerleave', leave);
+      gsap.killTweensOf(cursor);
+    };
+  }, [motion]);
+
+  const navigateChapter = (href: string) => {
+    setMenuOpen(false);
+
+    window.requestAnimationFrame(() => {
+      const target = document.querySelector<HTMLElement>(href);
+
+      if (!target) return;
+
+      lenisRef.current?.start();
+
+      if (motion && lenisRef.current) {
+        lenisRef.current.scrollTo(target, { offset: -70 });
+      } else {
+        target.scrollIntoView({ behavior: 'auto' });
+      }
+
+      target.focus({ preventScroll: true });
+    });
+  };
+
+  const toggleMotion = () => {
+    setLoading(false);
+    setMotion((current) => !current);
+  };
+
+  const totalLocations = regions.reduce(
+    (sum, region) => sum + region.locations.length,
+    0,
+  );
+
+  return (
+    <div
+      ref={root}
+      className={`rx-shell ${motion ? 'rx-motion' : 'rx-static'}`}
+    >
+      <a className="rx-skip" href="#main-content">
         Skip to content
       </a>
 
-      <header className="landing-nav sticky top-0 z-40">
-        <div className="landing-container min-h-[76px] flex items-center justify-between gap-4">
+      <div className="rx-cursor" aria-hidden="true">
+        <span>+</span>
+      </div>
 
-          <Link to="/" className="flex items-center gap-3">
-            <img
-              src="/logo.png"
-              alt=""
-              width={40}
-              height={40}
-              className="object-contain"
-            />
+      {loading && (
+        <div className="rx-loader" aria-hidden="true">
+          <div className="rx-loader-left" />
+          <div className="rx-loader-right" />
+          <div className="rx-loader-information">
+            <span>REWILDING / INITIALIZING</span>
+            <strong className="rx-loader-count">00</strong>
+            <span>EXPEDITION FILE / 000-00</span>
+          </div>
+        </div>
+      )}
 
-            <div>
-              <span className="block text-sm font-semibold tracking-tight">
-                REWILDING
-              </span>
+      <header className="rx-header">
+        <Link to="/" className="rx-brand">
+          <img src="/logo.png" width="38" height="38" alt="" />
+          <span>
+            REWILDING
+            <small>IMPACT SIMULATOR</small>
+          </span>
+        </Link>
 
-              <span className="block text-[9px] tracking-[0.18em] text-muted-foreground">
-                IMPACT SIMULATOR
-              </span>
-            </div>
-          </Link>
+        <span className="rx-header-coordinate">
+          FIELD ARCHIVE / 000-00
+        </span>
 
-          <nav
-            aria-label="Main navigation"
-            className="hidden md:flex items-center gap-8 text-xs text-muted-foreground"
+        <div className="rx-header-actions">
+          <button
+            type="button"
+            onClick={toggleMotion}
+            className="rx-motion-button"
+            aria-pressed={!motion}
           >
-            <a href="#ecosystems" className="hover:text-foreground">
-              Ecosystems
-            </a>
+            {motion ? 'PAUSE MOTION' : 'ENABLE MOTION'}
+          </button>
 
-            <a href="#methodology" className="hover:text-foreground">
-              Methodology
-            </a>
+          <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
+            <Dialog.Trigger asChild>
+              <button className="rx-menu-button">
+                INDEX <span>{menuOpen ? '−' : '+'}</span>
+              </button>
+            </Dialog.Trigger>
 
-            <a href="#evidence" className="hover:text-foreground">
-              Evidence
-            </a>
-          </nav>
+            <Dialog.Portal>
+              <Dialog.Overlay className="rx-menu-overlay" />
 
-          <Link
-            to="/simulator"
-            className="flex items-center gap-2 border border-border px-3 sm:px-5 py-3 text-xs hover:border-primary"
-          >
-            <span className="hidden sm:inline">
-              Open workspace
-            </span>
+              <Dialog.Content
+                className={`rx-index ${motion ? 'rx-motion' : 'rx-static'}`}
+              >
+                <Dialog.Title className="rx-index-title">
+                  EXPEDITION INDEX
+                </Dialog.Title>
 
-            <span className="sm:hidden">
-              Simulator
-            </span>
+                <Dialog.Description className="sr-only">
+                  Navigate the Rewilding Impact Simulator.
+                </Dialog.Description>
 
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
+                <Dialog.Close className="rx-index-close">
+                  CLOSE ×
+                </Dialog.Close>
 
+                <div className="rx-index-preview">
+                  <Film key={preview} name={preview} motion={motion} />
+                </div>
+
+                <nav aria-label="Expedition navigation">
+                  {chapters.map((chapter, index) => (
+                    <a
+                      key={chapter.code}
+                      href={chapter.href}
+                      style={{ animationDelay: `${index * 70}ms` }}
+                      onMouseEnter={() => setPreview(chapter.media)}
+                      onFocus={() => setPreview(chapter.media)}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        navigateChapter(chapter.href);
+                      }}
+                    >
+                      <small>{chapter.code}</small>
+                      <span>{chapter.name}</span>
+                      <span>↗</span>
+                    </a>
+                  ))}
+
+                  <Link to="/simulator">
+                    <small>005-00</small>
+                    <span>Simulator</span>
+                    <span>↗</span>
+                  </Link>
+                </nav>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
         </div>
       </header>
 
-      <main id="main-content">
+      <main id="main-content" tabIndex={-1}>
+        <section id="home" className="rx-hero" tabIndex={-1}>
+          <Film name="hero" eager motion={motion} />
 
-        <section className="landing-hero">
+          <div className="rx-hero-shade" />
+          <div className="rx-grid-overlay" aria-hidden="true" />
 
-          <Topography />
+          <div className="rx-hero-top">
+            <span>000-00 / FIELD EXPEDITION</span>
+            <span>COMPUTATIONAL ECOLOGY</span>
+          </div>
 
-          <div className="landing-container landing-hero-content">
-
-            <p className="landing-kicker mb-8">
-              Computational ecology / Experimental platform
+          <div className="rx-hero-main">
+            <p className="rx-eyebrow">
+              + THE SCIENCE OF POSSIBLE FUTURES
             </p>
 
-            <h1 className="landing-hero-title">
-              Nature is not static.
-              <br />
-              <em>Neither is its future.</em>
+            <h1
+              className="rx-hero-title"
+              aria-label="Nature is not static"
+            >
+              {['NATURE IS', 'NOT STATIC.'].map((line) => (
+                <span
+                  className="rx-title-line"
+                  key={line}
+                  aria-hidden="true"
+                >
+                  {Array.from(line).map((letter, index) => (
+                    <span className="rx-letter" key={index}>
+                      {letter === ' ' ? '\u00A0' : letter}
+                    </span>
+                  ))}
+                </span>
+              ))}
             </h1>
 
-            <p className="mt-8 max-w-xl text-base md:text-lg text-muted-foreground leading-relaxed">
-              Explore how ecosystems respond to ecological
-              change. Model species populations, investigate
-              historical evidence and examine the uncertainty
-              behind simulated futures.
-            </p>
-
-            <div className="mt-10 flex flex-col sm:flex-row gap-3">
-              <Link
-                to="/simulator"
-                className="landing-button"
-              >
-                Launch simulator
-                <ArrowUpRight className="w-4 h-4" />
-              </Link>
+            <div className="rx-hero-bottom">
+              <p>
+                Explore ecological change through reproducible
+                experiments, historical evidence and the uncertainty
+                of living systems.
+              </p>
 
               <a
                 href="#ecosystems"
-                className="landing-button landing-button-secondary"
+                className="rx-action"
+                onClick={(event) => {
+                  event.preventDefault();
+                  navigateChapter('#ecosystems');
+                }}
               >
-                Explore ecosystems
-                <ArrowDown className="w-4 h-4" />
+                BEGIN EXPEDITION <span>↓</span>
               </a>
             </div>
+          </div>
 
-            <p className="mt-8 text-xs text-muted-foreground max-w-xl">
-              Experimental research software. Not an independently
-              validated ecological forecasting system.
-            </p>
-
+          <div className="rx-hero-foot">
+            <span>EXPERIMENTAL RESEARCH SOFTWARE</span>
+            <span>NOT A VALIDATED FORECASTING SYSTEM</span>
           </div>
         </section>
 
-        <section className="border-b border-border">
-          <div className="landing-container grid grid-cols-1 sm:grid-cols-3">
+        <div className="rx-ticker" aria-hidden="true">
+          <div className="rx-ticker-track">
+            {Array.from({ length: 4 }, (_, index) => (
+              <span key={index}>
+                REWILDING / MODEL / EXPERIMENT / UNDERSTAND
+                &nbsp; + &nbsp;
+              </span>
+            ))}
+          </div>
+        </div>
 
-            {[
-              ['01', 'MODEL', 'Population and climate dynamics'],
-              ['02', 'EXPERIMENT', 'Reproducible scientific workloads'],
-              ['03', 'UNDERSTAND', 'Evidence and uncertainty'],
-            ].map(([number, label, detail]) => (
-              <div
-                key={number}
-                className="py-6 sm:px-6 border-b sm:border-b-0 sm:border-r last:border-r-0 last:border-b-0 border-border"
-              >
-                <p className="font-data text-xs text-primary mb-2">
-                  {number} / {label}
-                </p>
+        <section className="rx-statistics">
+          <ChapterLabel code="000-01">The scale of the archive</ChapterLabel>
 
-                <p className="text-sm text-muted-foreground">
-                  {detail}
-                </p>
+          <div className="rx-stat-content">
+            <p className="rx-eyebrow">THE WORLD IS A LIVING SYSTEM.</p>
+            <h2 className="rx-display">NOT A FIXED<br />OUTCOME.</h2>
+
+            <div className="rx-stat-grid">
+              <div>
+                <strong data-count={regions.length}>
+                  {String(regions.length).padStart(2, '0')}
+                </strong>
+                <span>BIOMES IN THE EDUCATIONAL ATLAS</span>
               </div>
-            ))}
 
+              <div>
+                <strong data-count={totalLocations}>
+                  {String(totalLocations).padStart(2, '0')}
+                </strong>
+                <span>LOCATION PROFILES</span>
+              </div>
+
+              <div>
+                <strong data-count={sources.length}>03</strong>
+                <span>SCIENTIFIC EVIDENCE PROVIDERS</span>
+              </div>
+            </div>
+
+            <p className="rx-note">
+              Archive inventory, not global biodiversity statistics.
+              Counts describe the application registry and do not
+              indicate simulation support.
+              {' '}
+              <a href="https://github.com/Harsheys27/Rewilding-impact-simulator/blob/main/src/lib/regionsData.ts">
+                Registry source ↗
+              </a>
+            </p>
           </div>
         </section>
 
-        <section
-          id="ecosystems"
-          className="landing-section landing-container"
-        >
-
-          <p className="landing-kicker mb-5">
-            01 / Ecosystem atlas
-          </p>
-
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-
-            <h2 className="landing-section-title">
-              One planet.
-              <br />
-              Many living systems.
-            </h2>
-
-            <p className="max-w-sm text-muted-foreground text-sm leading-relaxed">
-              Explore regional ecosystems and their species.
-              Regional narratives provide educational context;
-              scientific parameter coverage varies by species
-              and location.
+        <section id="ecosystems" className="rx-atlas" tabIndex={-1}>
+          <div className="rx-section-heading">
+            <ChapterLabel code="001-00">Ecosystem atlas</ChapterLabel>
+            <h2 className="rx-display">ONE PLANET.<br />MANY WORLDS.</h2>
+            <p>
+              Educational regional profiles. Scientific parameter
+              coverage varies by species and location.
             </p>
-
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-            {regions.map((region, index) => (
-              <Reveal
-                key={region.id}
-                delay={(index % 3) * 80}
-                className="grid"
-              >
-                <RegionCard
-                  region={region}
-                  index={index}
+          {regions.map((region, index) => (
+            <article className="rx-biome" key={region.id}>
+              <div className="rx-biome-image">
+                <img
+                  src={`${MEDIA}${region.id}.webp`}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
                 />
-              </Reveal>
-            ))}
+              </div>
+
+              <div className="rx-biome-shade" />
+
+              <div className="rx-biome-top">
+                <span>001-0{index + 1} / ATLAS FILE</span>
+                <span>+ / {region.locations.length} PROFILES</span>
+              </div>
+
+              <div className="rx-biome-content">
+                <p className="rx-eyebrow">{region.subtitle}</p>
+                <h3 className="rx-biome-title">{region.name}</h3>
+                <p>{region.description}</p>
+
+                <Link
+                  to={`/region/${region.id}`}
+                  className="rx-action"
+                >
+                  EXPLORE REGION <span>↗</span>
+                </Link>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section id="species" className="rx-species" tabIndex={-1}>
+          <div className="rx-section-heading">
+            <ChapterLabel code="002-00">Species archive</ChapterLabel>
+            <h2 className="rx-display">LIFE LEAVES<br />A TRACE.</h2>
+            <p>
+              Selected educational specimens. Appearance in this
+              archive does not establish simulation availability.
+            </p>
           </div>
 
+          <div className="rx-specimen-viewport">
+            <div className="rx-specimen-track">
+              {specimens.map((specimen, index) => (
+                <article className="rx-specimen" key={specimen.file}>
+                  <span className="rx-specimen-code">
+                    SPECIMEN / 002-0{index + 1}
+                  </span>
+
+                  <h3 className="rx-specimen-name">
+                    {specimen.name}
+                  </h3>
+
+                  <img
+                    className="rx-specimen-image"
+                    src={`${MEDIA}${specimen.file}.webp`}
+                    alt={specimen.name}
+                    loading="lazy"
+                    decoding="async"
+                  />
+
+                  <div className="rx-specimen-data">
+                    <div className="rx-draw-line" />
+                    <span>{specimen.type} / SPECIES PROFILE</span>
+                    <h4>{specimen.latin}</h4>
+                    <p>{specimen.description}</p>
+                    <Link to={`/region/${specimen.region}`}>
+                      VIEW REGIONAL ARCHIVE ↗
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </section>
 
         <section
           id="methodology"
-          className="landing-section border-y border-border bg-card/30"
+          className="rx-methodology"
+          tabIndex={-1}
         >
-          <div className="landing-container">
+          <ChapterLabel code="003-00">Scientific methodology</ChapterLabel>
 
-            <p className="landing-kicker mb-5">
-              02 / Scientific methodology
-            </p>
+          <h2 className="rx-display">QUESTION<br />EVERYTHING.</h2>
 
-            <h2 className="landing-section-title mb-5">
-              Beyond the simulation.
-            </h2>
-
-            <p className="text-muted-foreground max-w-xl leading-relaxed mb-12">
-              A computational environment for investigating
-              ecological hypotheses, not a promise of certainty.
-            </p>
-
-            <div className="grid md:grid-cols-2 gap-3">
-              {features.map((feature, index) => (
-                <Reveal
-                  key={feature.number}
-                  delay={(index % 2) * 100}
-                  className="grid"
-                >
-                <article className="landing-feature">
-                  <div className="flex items-center justify-between mb-10">
-                    <feature.icon
-                      className="w-7 h-7 text-primary"
-                      aria-hidden="true"
-                    />
-
-                    <span className="font-data text-xs text-muted-foreground">
-                      / {feature.number}
-                    </span>
-                  </div>
-
-                  <h3 className="font-body text-xl font-medium mb-4">
-                    {feature.title}
-                  </h3>
-
-                  <p className="text-sm leading-relaxed text-muted-foreground max-w-md">
-                    {feature.description}
-                  </p>
-                </article>
-                </Reveal>
-              ))}
-            </div>
-
+          <div className="rx-method-grid">
+            {[
+              ['01', 'MODEL', 'Population dynamics and climate scenarios.'],
+              ['02', 'EXPERIMENT', 'Seeded Monte Carlo scientific workloads.'],
+              ['03', 'EVALUATE', 'Historical reconstruction and sensitivity analysis.'],
+              ['04', 'PRESERVE', 'Saved configurations, results and provenance.'],
+            ].map(([number, title, description]) => (
+              <article key={number}>
+                <div className="rx-draw-line" />
+                <span>{number} / +</span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </article>
+            ))}
           </div>
+
+          <p className="rx-note">
+            A computational environment for investigating ecological
+            hypotheses, not a promise of certainty.
+          </p>
         </section>
 
-        <section
-          id="evidence"
-          className="landing-section landing-container"
-        >
+        <section id="evidence" className="rx-evidence" tabIndex={-1}>
+          <ChapterLabel code="004-00">Evidence and transparency</ChapterLabel>
 
-          <p className="landing-kicker mb-5">
-            03 / Evidence and transparency
+          <h2 className="rx-display">
+            EVIDENCE FIRST.<br />ASSUMPTIONS VISIBLE.
+          </h2>
+
+          <p className="rx-evidence-intro">
+            Observations, derived climate records and provisional
+            parameters represent different forms of evidence.
           </p>
 
-          <div className="grid lg:grid-cols-2 gap-12">
-
-            <div>
-              <h2 className="landing-section-title mb-6">
-                Evidence first.
-                <br />
-                Assumptions visible.
-              </h2>
-
-              <p className="text-muted-foreground leading-relaxed max-w-lg">
-                Observations, derived climate records and
-                provisional model parameters represent different
-                forms of evidence. The platform distinguishes
-                these categories rather than presenting every
-                input as an established scientific fact.
-              </p>
-            </div>
-
-            <div className="divide-y divide-border border-y border-border">
-
-              {[
-                {
-                  name: 'National Park Service',
-                  description: 'Historical wildlife observations',
-                  url: 'https://www.nps.gov/yell/',
-                },
-                {
-                  name: 'NASA POWER',
-                  description: 'Historical climate estimates',
-                  url: 'https://power.larc.nasa.gov/',
-                },
-                {
-                  name: 'GBIF',
-                  description: 'Taxonomy and occurrence evidence',
-                  url: 'https://www.gbif.org/',
-                },
-              ].map(source => (
-                <a
-                  key={source.name}
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-4 py-6 hover:text-primary"
-                >
-                  <div>
-                    <p className="font-medium">
-                      {source.name}
-                    </p>
-
-                    <p className="text-xs text-muted-foreground mt-2">
-                      {source.description}
-                    </p>
-                  </div>
-
-                  <ArrowUpRight className="w-4 h-4 shrink-0" />
-                </a>
-              ))}
-
-            </div>
-          </div>
-
-          <div className="mt-10 border-l-2 border-primary pl-5 max-w-3xl">
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Source inclusion does not imply institutional
-              endorsement. Occurrence records are not population
-              estimates. Historical model evaluation is limited,
-              and independent scientific validation remains
-              outstanding.
-            </p>
-          </div>
-
-        </section>
-
-        <section className="landing-section border-t border-border">
-          <div className="landing-container text-center">
-
-            <p className="landing-kicker mb-6">
-              Enter the laboratory
-            </p>
-
-            <h2 className="landing-section-title mb-8">
-              Explore the possible.
-            </h2>
-
-            <Link
-              to="/simulator"
-              className="landing-button"
-            >
-              Open scientific workspace
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-
-          </div>
-        </section>
-
-      </main>
-
-      <footer className="border-t border-border">
-        <div className="landing-container py-8 flex flex-col md:flex-row justify-between gap-6">
-
-          <div>
-            <p className="text-sm font-medium">
-              Rewilding Impact Simulator
-            </p>
-
-            <p className="text-xs text-muted-foreground mt-2">
-              Experimental computational ecology platform.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-6 text-xs text-muted-foreground">
-
+          {sources.map((source, index) => (
             <a
-              href="https://github.com/Harsheys27/Rewilding-impact-simulator"
+              className="rx-source"
+              key={source.name}
+              href={source.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-foreground"
             >
-              Source repository
+              <small>004-0{index + 1}</small>
+              <span>{source.name}</span>
+              <small>{source.detail}</small>
+              <span>↗</span>
             </a>
+          ))}
 
-            <a href="#evidence" className="hover:text-foreground">
-              Data sources
-            </a>
+          <p className="rx-disclaimer">
+            Source inclusion does not imply institutional endorsement.
+            Occurrence records are not population estimates.
+            Historical model evaluation is limited, and independent
+            scientific validation remains outstanding.
+          </p>
+        </section>
 
-            <Link to="/simulator" className="hover:text-foreground">
-              Workspace
+        <section className="rx-finale">
+          <Film name="forest" motion={motion} />
+          <div className="rx-hero-shade" />
+
+          <div className="rx-finale-content">
+            <ChapterLabel code="005-00">The field station</ChapterLabel>
+            <h2 className="rx-display">THE FUTURE<br />IS UNWRITTEN.</h2>
+            <Link to="/simulator" className="rx-action">
+              OPEN SCIENTIFIC WORKSPACE <span>↗</span>
             </Link>
-
           </div>
-        </div>
-      </footer>
+        </section>
+      </main>
 
+      <footer className="rx-footer">
+        <span>REWILDING IMPACT SIMULATOR</span>
+        <span>EXPERIMENTAL COMPUTATIONAL ECOLOGY</span>
+        <a href="https://github.com/Harsheys27/Rewilding-impact-simulator">
+          SOURCE REPOSITORY ↗
+        </a>
+        <a href="/media/expedition/CREDITS.txt">MEDIA CREDITS ↗</a>
+      </footer>
     </div>
   );
-};
+}
 
 export default Landing;
