@@ -13,7 +13,7 @@ const COLORS = [
   'hsl(330, 70%, 55%)',
 ];
 
-export function PopulationChart({ result }: { result: SimulationResult }) {
+export function PopulationChart({ result, onStepChange }: { result: SimulationResult; onStepChange?: (index: number) => void }) {
   const [cursor, setCursor] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const last = Math.max(0, result.steps.length - 1);
@@ -23,6 +23,7 @@ export function PopulationChart({ result }: { result: SimulationResult }) {
     const timer = window.setTimeout(() => setCursor(index + 1), 240);
     return () => window.clearTimeout(timer);
   }, [playing, index, last]);
+  useEffect(() => { onStepChange?.(index); }, [index, onStepChange]);
   const speciesNames = Object.keys(result.steps[0]?.populations ?? {});
 
   const data = result.steps.map((step, i) => ({

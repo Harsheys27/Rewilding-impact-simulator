@@ -56,6 +56,7 @@ const Index = () => {
   const [result, setResult] =
     useState<SimulationResult | null>(null);
 
+  const [playbackIndex, setPlaybackIndex] = useState<number | undefined>(undefined);
   const [draft, setDraft] = useState<ExperimentDraft | null>(null);
   const biome = regions.find(r => r.locations.some(l => l.name === draft?.location))?.id ?? (draft?.location === "Yellowstone, USA" ? "forest" : undefined);
   const execution = useExperiment<SimulationResult>();
@@ -75,6 +76,7 @@ const Index = () => {
   const handleRunSimulation = useCallback(
     async (simConfig: SimulationConfig) => {
       setResult(null);
+      setPlaybackIndex(undefined);
       setConfig(simConfig);
 
       const completed = await run(
@@ -301,7 +303,7 @@ const Index = () => {
 
                       {/* Population and Uncertainty */}
                       <div className="grid grid-cols-1 gap-4">
-                        <PopulationChart result={result} />
+                        <PopulationChart result={result} onStepChange={setPlaybackIndex} />
 
                         <UncertaintyDisplay result={result} />
                       </div>
@@ -310,7 +312,7 @@ const Index = () => {
                       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
                         <EcosystemHealthPanel result={result} />
 
-                        <FoodWebGraph result={result} />
+                        <FoodWebGraph result={result} stepIndex={playbackIndex} />
 
                         <div className="flex flex-col gap-4">
                           <div className="panel">
