@@ -1,0 +1,31 @@
+MEDIA PROVENANCE — UNVERIFIED
+Do not publish these assets until their original sources and redistribution permissions are confirmed.
+
+Filename | Creator | Original source URL | License | Modifications
+arctic.mp4 | PENDING | PENDING | PENDING | Prior edits unknown
+arctic.webp | PENDING | PENDING | PENDING | Prior edits unknown
+bison.webp | PENDING | PENDING | PENDING | Re-encoded WebP quality 80
+coastal.webp | PENDING | PENDING | PENDING | Re-encoded WebP quality 80
+desert.mp4 | PENDING | PENDING | PENDING | Prior edits unknown
+desert.webp | PENDING | PENDING | PENDING | Prior edits unknown
+forest.mp4 | PENDING | PENDING | PENDING | Prior edits unknown
+forest.webp | PENDING | PENDING | PENDING | Prior edits unknown
+fox.webp | PENDING | PENDING | PENDING | Prior edits unknown
+hero.mp4 | PENDING | PENDING | PENDING | Prior edits unknown
+hero.webp | PENDING | PENDING | PENDING | Prior edits unknown
+island.webp | PENDING | PENDING | PENDING | Prior edits unknown
+rainforest.webp | PENDING | PENDING | PENDING | Re-encoded WebP quality 80
+wolf.mp4 | PENDING | PENDING | PENDING | Prior edits unknown
+wolf.webp | PENDING | PENDING | PENDING | Prior edits unknown
+
+Third-party media assets retain their respective
+licenses and are excluded from the project's
+software license.
+
+Pexels License:
+https://www.pexels.com/license/
+
+Gray wolf: Public domain / CC BY 2.0
+https://creativecommons.org/licenses/by/2.0/
+
+Arctic fox: License verification pending.
