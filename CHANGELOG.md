@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.1.0 — Cinematic Expedition (release candidate)
+
+### Frontend
+
+- Rebuilt the landing page with cinematic wildlife media, indexed navigation,
+  an interactive biome atlas and horizontal species archive.
+- Introduced cinematic region experiences and GPU-powered particle transitions.
+- Redesigned the simulator as an interactive scientific field notebook.
+- Added population timeline playback and synchronized ecological networks.
+- Added magnetic interactions, image parallax and route entrance animations.
+- Improved responsive layouts, reduced-motion controls and media playback.
+
+### Verification
+
+- 648 frontend tests and 30 backend tests passed.
+- Lint, TypeScript checks and production build passed.
+- Production dependency audit reported zero vulnerabilities.
+- Developer reported 10 successful manual integration checks and 7 mobile /
+  reduced-motion checks.
+- Scientific engine, API and database unchanged.
+
+### Known Limitations
+
+- Existing scientific limitations remain applicable; this is not a validated
+  ecological forecasting system.
+- Four moderate development dependency audit findings remain outstanding.
+- Particle-transition bundle exceeds the default 500 kB build warning threshold.
+- Media identity and redistribution permissions require final confirmation.
+- Public hosting is not part of this release.
+
+
 ## 2.0.0 — Local Research Release
 
 ### Scientific Engine
