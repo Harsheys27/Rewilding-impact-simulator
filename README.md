@@ -4,6 +4,11 @@
 
 **Nature is not static. Neither is our understanding of it.**
 
+<p align="center">
+  <img src="docs/assets/screenshots/hero.png" alt="Rewilding Impact Simulator Cinematic Expedition" width="100%" />
+</p>
+
+
 ![Version](https://img.shields.io/badge/RELEASE-V2.1.0-D4FF3F?style=for-the-badge&labelColor=101210)
 ![Status](https://img.shields.io/badge/STATUS-EXPERIMENTAL-D4FF3F?style=for-the-badge&labelColor=101210)
 ![Tests](https://img.shields.io/badge/TESTS-678_PASSED-D4FF3F?style=for-the-badge&labelColor=101210)
@@ -14,7 +19,7 @@ An experimental computational ecology platform exploring the consequences of spe
 
 **Explore ecosystems. Construct experiments. Investigate outcomes. Question assumptions.**
 
-[Overview](#overview) · [Capabilities](#capabilities) · [Scientific-framework](#scientific-framework) · [Architecture](#system-architecture) · [Installation](#getting-started)
+[Overview](#01--overview) · [Capabilities](#03--capabilities) · [Scientific-framework](#04--scientific-framework) · [Architecture](#07--system-architecture) · [Installation](#11--getting-started)
 
 ---
 
@@ -62,6 +67,30 @@ The experience combines cinematic wildlife media, editorial typography, GPU-powe
 The interface incorporates scroll-driven animation, smooth navigation, interactive timelines, responsive layouts and reduced-motion controls.
 
 Scientific results remain independent of decorative visual effects.
+
+### Visual Experience
+
+
+<p align="center">
+  <img src="docs/assets/screenshots/region.png" alt="Cinematic regional ecosystem exploration" width="100%" />
+</p>
+
+*Regional ecosystem exploration and ecological field sites.*
+
+
+<p align="center">
+  <img src="docs/assets/screenshots/simulator.png" alt="Scientific experiment configuration" width="100%" />
+</p>
+
+*Interactive computational experiment station.*
+
+### Responsive Experience
+
+<p align="center">
+  <img src="docs/assets/screenshots/mobile.png"
+       alt="Responsive mobile interface" width="280" />
+</p>
+
 
 ---
 
@@ -114,6 +143,28 @@ Scientific results remain independent of decorative visual effects.
 
 ## 04 / Scientific Framework
 
+### Computational Results
+
+
+<p align="center">
+  <img src="docs/assets/screenshots/population.png" alt="Simulated population trajectories" width="100%" />
+</p>
+
+*Illustrative Arctic experiment: four species, 30 simulated years,
+50 Monte Carlo runs and random seed 42.*
+
+
+<p align="center">
+  <img src="docs/assets/screenshots/food-web.png" alt="Uncertainty analysis and trophic network" width="100%" />
+</p>
+
+*Conditional simulation intervals, species persistence and
+modelled ecological interactions.*
+
+These outputs are simulated experimental results, not observed
+population counts or independently validated ecological forecasts.
+
+
 The simulation platform integrates population dynamics, ecological interactions, environmental assumptions and stochastic variability.
 
 ### Experimental workflow
@@ -157,6 +208,11 @@ Repeated stochastic experiments investigate variability within the model rather 
 
 ## 05 / Scientific Evidence
 
+<p align="center">
+  <img src="docs/assets/screenshots/pipeline.png" alt="Scientific evidence and data provenance" width="100%" />
+</p>
+
+
 The Yellowstone research module incorporates environmental and ecological evidence from three major scientific data providers.
 
 | Provider | Application |
@@ -181,6 +237,11 @@ Important distinctions:
 ---
 
 ## 06 / Retrospective Evaluation
+
+<p align="center">
+  <img src="docs/assets/screenshots/research.png" alt="Historical model evaluation workspace" width="100%" />
+</p>
+
 
 ### Yellowstone gray wolf population experiment
 
